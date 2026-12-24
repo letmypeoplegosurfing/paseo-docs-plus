@@ -35,6 +35,25 @@ const countMatches = (query) => new Promise((resolve) => {
   counted = resolve;
   post({ type: "count", query });
 });
+// Documents can come from anyone, so only shapes, text and pictures inside the file are kept.
+const STATIC = new Set(("svg g defs symbol use title desc path rect circle ellipse line polyline polygon "
+  + "text tspan image clipPath mask pattern marker linearGradient radialGradient stop filter feBlend "
+  + "feColorMatrix feComponentTransfer feComposite feDropShadow feFlood feFuncA feFuncB feFuncG "
+  + "feFuncR feGaussianBlur feMerge feMergeNode feMorphology feOffset").split(" "));
+function staticSvg(text) {
+  // Nothing runs or loads in a document made by the parser.
+  const svg = new DOMParser().parseFromString(text, "text/html").body.querySelector("svg");
+  for (const element of svg?.querySelectorAll("*") ?? []) {
+    if (element.namespaceURI !== svg.namespaceURI || !STATIC.has(element.localName)) element.remove();
+  }
+  for (const element of svg ? [svg, ...svg.querySelectorAll("*")] : []) {
+    for (const { name, value } of [...element.attributes]) {
+      const isLink = /(^|:)(href|src)$/i.test(name);
+      if (/^on/i.test(name) || (isLink && !/^(#|data:image\\/)/i.test(value))) element.removeAttribute(name);
+    }
+  }
+  return svg ? [svg] : [];
+}
 const observer = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     const page = Number(target.dataset.page);
@@ -71,7 +90,8 @@ onMessage((message) => {
     parts.delete(page);
     if (!pages[page]?.dataset.asked) return;
     // Pages use the same ids for different things.
-    pages[page].innerHTML = svg.replace(/( id="|url\\(#|href="#)/g, "$1p" + page + "-");
+    const drawing = svg.replace(/( id="|url\\(#|href="#)/g, "$1p" + page + "-");
+    pages[page].replaceChildren(...staticSvg(drawing));
     pages[page].dataset.drawn = "1";
     markChanges();
     waiting.get(page)?.();

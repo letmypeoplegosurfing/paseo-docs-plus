@@ -1,6 +1,6 @@
 Docs+ opens Word documents (DOCX, DOCM, DOTX, DOTM) and Hangul documents (HWP, HWPX) in file tabs. All formats share one viewer.
 
-The view follows the file. When an agent or another program saves the document, the tab shows the new version and keeps your place and zoom. A file that is still being written does not replace the version on screen. New and rewritten lines are marked in green, and a button in the toolbar goes to each of them. Turn on **Follow changes** to go to the first change after every save. Deleted text and changes of formatting are shown but not marked.
+The view follows the file. When an agent or another program saves the document, the tab shows the new version and keeps your place and zoom. A file that is still being written does not replace the version on screen. New and rewritten lines are marked in green, and a button in the toolbar goes to each of them. Turn on **Follow changes** to go to the first change after every save. **Highlight changes** switches the green marks on and off for all documents on the host. Deleted text and changes of formatting are shown but not marked.
 
 - Search with **Ctrl+F** or **⌘F**. **Enter** goes to the next match and **Shift+Enter** to the previous one. Search ignores case and spaces.
 - Select and copy text.

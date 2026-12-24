@@ -5,6 +5,7 @@ export const messages = defineTranslations({
     en: {
       changes: "Go to the next change",
       follow: "Follow changes",
+      highlight: "Highlight changes",
       stale: "The latest version cannot be shown, so this is the previous one: {{reason}}",
       zoomIn: "Zoom in",
       zoomOut: "Zoom out",
@@ -19,6 +20,7 @@ export const messages = defineTranslations({
     ko: {
       changes: "다음 변경 위치로 이동",
       follow: "변경 따라가기",
+      highlight: "변경 강조",
       stale: "최신 내용을 표시할 수 없어 이전 내용을 보여줍니다: {{reason}}",
       zoomIn: "확대",
       zoomOut: "축소",
@@ -33,6 +35,7 @@ export const messages = defineTranslations({
     ja: {
       changes: "次の変更箇所へ移動",
       follow: "変更を追跡",
+      highlight: "変更を強調",
       stale: "最新版を表示できないため、前の版を表示しています: {{reason}}",
       zoomIn: "拡大",
       zoomOut: "縮小",
@@ -47,6 +50,7 @@ export const messages = defineTranslations({
     "zh-CN": {
       changes: "转到下一处更改",
       follow: "跟随更改",
+      highlight: "突出显示更改",
       stale: "无法显示最新版本，当前为上一版本：{{reason}}",
       zoomIn: "放大",
       zoomOut: "缩小",
@@ -61,6 +65,7 @@ export const messages = defineTranslations({
     es: {
       changes: "Ir al siguiente cambio",
       follow: "Seguir cambios",
+      highlight: "Resaltar cambios",
       stale: "No se puede mostrar la última versión; se muestra la anterior: {{reason}}",
       zoomIn: "Acercar",
       zoomOut: "Alejar",
@@ -75,6 +80,7 @@ export const messages = defineTranslations({
     fr: {
       changes: "Aller à la modification suivante",
       follow: "Suivre les modifications",
+      highlight: "Surligner les modifications",
       stale: "Impossible d’afficher la dernière version, voici la précédente : {{reason}}",
       zoomIn: "Agrandir",
       zoomOut: "Réduire",
@@ -89,6 +95,7 @@ export const messages = defineTranslations({
     "pt-BR": {
       changes: "Ir para a próxima alteração",
       follow: "Seguir alterações",
+      highlight: "Destacar alterações",
       stale: "Não é possível mostrar a versão mais recente; esta é a anterior: {{reason}}",
       zoomIn: "Ampliar",
       zoomOut: "Reduzir",
@@ -103,6 +110,7 @@ export const messages = defineTranslations({
     ru: {
       changes: "К следующему изменению",
       follow: "Следить за изменениями",
+      highlight: "Выделять изменения",
       stale: "Не удаётся показать последнюю версию, показана предыдущая: {{reason}}",
       zoomIn: "Увеличить",
       zoomOut: "Уменьшить",
@@ -117,6 +125,7 @@ export const messages = defineTranslations({
     ar: {
       changes: "الانتقال إلى التغيير التالي",
       follow: "متابعة التغييرات",
+      highlight: "تمييز التغييرات",
       stale: "تعذّر عرض أحدث إصدار، وهذا هو الإصدار السابق: {{reason}}",
       zoomIn: "تكبير",
       zoomOut: "تصغير",

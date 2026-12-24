@@ -1,14 +1,16 @@
-import { type PluginFilePanelProps, useTranslation } from "@getpaseo/plugin/client";
+import { type PluginFilePanelProps, useSettings, useTranslation } from "@getpaseo/plugin/client";
 import { HtmlFrame, type HtmlFrameHandle, Loading } from "@getpaseo/plugin/client/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { z } from "zod";
+import { viewOptions } from "../shared/view-options";
 import { messages } from "./messages";
 import { viewerHtml } from "./viewer-frame";
 
 const commonMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
   z.object({ type: z.literal("shown") }),
+  z.object({ type: z.literal("highlight"), value: z.boolean() }),
   z.object({ type: z.literal("link"), url: z.string() }),
 ]);
 
@@ -53,6 +55,13 @@ export function DocumentFrame<Content>({
   };
   useEffect(sendContent, [content]);
 
+  const options = useSettings(viewOptions);
+  const highlight = options.status === "ready" ? options.values.highlightChanges : undefined;
+  const sendOptions = () => {
+    if (highlight !== undefined && isReady.current) post({ type: "highlight", value: highlight });
+  };
+  useEffect(sendOptions, [highlight]);
+
   const html = useMemo(
     () =>
       viewerHtml({
@@ -67,6 +76,7 @@ export function DocumentFrame<Content>({
           next: t("next"),
           changes: t("changes"),
           follow: t("follow"),
+          highlight: t("highlight"),
         },
         style,
         script,
@@ -86,9 +96,15 @@ export function DocumentFrame<Content>({
           const message = commonMessage.safeParse(value).data;
           if (message?.type === "ready") {
             isReady.current = true;
+            sendOptions();
             sendContent();
           } else if (message?.type === "shown") {
             setIsShown(true);
+          } else if (message?.type === "highlight") {
+            if (options.status === "ready") {
+              const { values, revision } = options;
+              void options.save({ ...values, highlightChanges: message.value }, revision);
+            }
           } else if (message?.type === "link") {
             navigation?.openBrowser?.({ url: message.url, workspaceId });
           } else {

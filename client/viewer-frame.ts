@@ -10,6 +10,7 @@ export interface FrameLabels {
   next: string;
   changes: string;
   follow: string;
+  highlight: string;
 }
 
 /**
@@ -53,7 +54,9 @@ body { display: flex; flex-direction: column; background: ${colors.surface1}; }
 #bar .space { flex: 1; }
 #bar [hidden] { display: none; }
 #bar #changes { color: ${colors.statusSuccess}; }
-#bar [aria-pressed="true"] { color: ${colors.accentForeground}; background: ${colors.accent}; }
+#bar #follow[aria-pressed="true"] { color: ${colors.accentForeground}; background: ${colors.accent}; }
+/* The button is a sample of the marks that it switches. */
+#bar #highlight[aria-pressed="true"] { color: ${colors.foreground}; background: rgba(46, 204, 113, 0.3); }
 /* Letters can reach into the box of the next one, so the colors have to be translucent. */
 ::highlight(changes) { background-color: rgba(46, 204, 113, 0.3); }
 ::highlight(matches) { background-color: rgba(255, 200, 0, 0.4); }
@@ -68,6 +71,7 @@ ${style}
   <input id="number" inputmode="numeric" aria-label="${attribute(labels.page)}"><span id="total"></span>
   <button id="changes" title="${attribute(labels.changes)}" aria-label="${attribute(labels.changes)}" hidden></button>
   <button id="follow" aria-pressed="false">${attribute(labels.follow)}</button>
+  <button id="highlight" aria-pressed="true">${attribute(labels.highlight)}</button>
   <span class="space"></span>
   <span id="count"></span>
   <input id="query" type="search" placeholder="${attribute(labels.find)}" aria-label="${attribute(labels.find)}">
@@ -213,6 +217,7 @@ let comparing = 0;
 let changes = [];
 let change = -1;
 let following = false;
+let highlighting = true;
 async function compare() {
   const turn = (comparing += 1);
   const lines = await pageLines();
@@ -240,6 +245,7 @@ async function compare() {
   markChanges();
 }
 function markChanges() {
+  if (!highlighting) return CSS.highlights.delete("changes");
   const ranges = [];
   const read = new Map();
   for (const { page, line } of changes) {
@@ -266,6 +272,17 @@ $("follow").onclick = () => {
   $("follow").setAttribute("aria-pressed", following);
   if (following) goToChange();
 };
+
+function setHighlighting(value) {
+  highlighting = value;
+  $("highlight").setAttribute("aria-pressed", value);
+  markChanges();
+}
+$("highlight").onclick = () => {
+  setHighlighting(!highlighting);
+  post({ type: "highlight", value: highlighting });
+};
+onMessage((message) => { if (message.type === "highlight") setHighlighting(message.value); });
 
 function clearMatches() {
   CSS.highlights.delete("matches");
