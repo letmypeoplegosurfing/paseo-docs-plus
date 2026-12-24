@@ -1,19 +1,28 @@
 # Docs+
 
-Shows Word (DOCX) and Hangul (HWP, HWPX) documents in the file tabs of [Paseo](https://paseo.sh), and follows them while an agent writes them.
+**Your agent edits the document. You watch it happen.** Docs+ opens Word and Hangul files in [Paseo](https://paseo.sh) and updates the page after every save.
 
-![Docs+](assets/word.png)
+![A Word document that grows as it is saved, with new text marked in green](assets/live.gif)
 
-![Docs+](assets/hangul.png)
+No more switching to an office app and reloading to see what the agent wrote.
 
-What it does, its settings and its limits are described in [OVERVIEW.md](OVERVIEW.md).
+- **Live after every save.** Your place and zoom stay as they are.
+- **New text is marked in green.** Jump from change to change, let the view follow them, or switch the marks off.
+- **Word and Hangul in one viewer:** DOCX, HWP and HWPX, with search, text selection and page numbers.
+- **Documents stay with you.** They are drawn on your Paseo host and in the app, and are not sent anywhere else.
+
+![A Hangul document](assets/hangul.png)
+
+The viewer is read-only.
+
+Everything it does, and its limits: [OVERVIEW.md](OVERVIEW.md).
 
 ## Install
 
 Needs Paseo 0.22.4 or later.
 
 ```bash
-paseo plugin install github:letmypeoplegosurfing/paseo-docs-plus
+paseo plugin install letmypeoplegosurfing/docs-plus
 ```
 
 Plugins are trusted code: the server part runs without a sandbox on the machine of the Paseo daemon.

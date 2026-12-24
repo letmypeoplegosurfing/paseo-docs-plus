@@ -1,14 +1,16 @@
 {
   "id": "paseo-docs-plus",
   "name": "Docs+",
-  "description": "Shows Word (DOCX) and Hangul (HWP, HWPX) documents in file tabs, with search and text selection.",
+  "description": "Watch Word and Hangul documents change as your agent writes them.",
   "icon": "assets/icon.png",
-  "media": ["assets/word.png", "assets/hangul.png"],
+  "media": ["assets/word.png", "assets/live.gif", "assets/hangul.png"],
   "translations": {
     "ko": {
       "name": "Docs+",
-      "description": "Word(DOCX)와 한글(HWP, HWPX) 문서를 파일 탭에서 보여줍니다. 문서 안을 검색하고 글자를 선택할 수 있습니다."
+      "description": "에이전트가 Word와 한글 문서를 고치면 바뀐 내용을 바로 보여줍니다."
     }
   },
-  "requirements": { "paseo": ">=0.22.4" }
+  "requirements": {
+    "paseo": ">=0.22.4"
+  }
 }

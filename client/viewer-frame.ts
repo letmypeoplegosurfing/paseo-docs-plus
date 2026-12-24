@@ -244,14 +244,26 @@ async function compare() {
   lastLines = lines;
   markChanges();
 }
+/** Finds the text of a change. Its words can also be a part of other lines on the page. */
+function rangeOf(index, content) {
+  const { page, line } = changes[index];
+  const ranges = rangesOn(content, line);
+  const whole = ranges.filter(({ startContainer }) => {
+    const paragraph = startContainer.parentElement.closest("p");
+    return paragraph && simplify(paragraph.textContent) === line;
+  });
+  const found = whole.length ? whole : ranges;
+  const before = changes.slice(0, index).filter((other) => other.page === page && other.line === line);
+  return found[Math.min(before.length, found.length - 1)];
+}
 function markChanges() {
   if (!highlighting) return CSS.highlights.delete("changes");
   const ranges = [];
   const read = new Map();
-  for (const { page, line } of changes) {
+  for (const [index, { page }] of changes.entries()) {
     if (!pages[page]?.firstChild) continue;
     if (!read.has(page)) read.set(page, readPage(pages[page]));
-    const range = rangesOn(read.get(page), line)[0];
+    const range = rangeOf(index, read.get(page));
     if (range) ranges.push(range);
   }
   CSS.highlights.set("changes", new Highlight(...ranges));
@@ -259,10 +271,13 @@ function markChanges() {
 async function goToChange() {
   if (!changes.length) return;
   change = (change + 1) % changes.length;
-  const { page, line } = changes[change];
+  const index = change;
+  const { page } = changes[index];
   if (Math.abs(currentPage() - page) > 1) goTo(page);
+  const shown = changes;
   await drawn(page);
-  const range = pages[page] && rangesOn(readPage(pages[page]), line)[0];
+  if (shown !== changes) return;
+  const range = pages[page] && rangeOf(index, readPage(pages[page]));
   if (range) reveal(range);
   else goTo(page);
 }
