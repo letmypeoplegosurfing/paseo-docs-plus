@@ -1,0 +1,12 @@
+{
+  "id": "paseo-docs-plus",
+  "name": "Docs+",
+  "description": "Shows Word (DOCX) and Hangul (HWP, HWPX) documents in file tabs, with search and text selection.",
+  "media": ["assets/word.png", "assets/hangul.png"],
+  "translations": {
+    "ko": {
+      "description": "Word(DOCX)와 한글(HWP, HWPX) 문서를 파일 탭에서 보여줍니다. 문서 안을 검색하고 글자를 선택할 수 있습니다."
+    }
+  },
+  "requirements": { "paseo": ">=0.22.4" }
+}
