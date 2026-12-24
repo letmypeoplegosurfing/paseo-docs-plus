@@ -1,5 +1,6 @@
 import type { PluginClientContext, PluginFilePanelProps } from "@getpaseo/plugin/client";
 import { DocxPanel } from "./client/docx-panel";
+import { Guide, guideMessages } from "./client/guide";
 import { HwpPanel } from "./client/hwp-panel";
 
 const HWP = ["hwp", "hwpx"];
@@ -11,6 +12,12 @@ function DocumentPanel(props: PluginFilePanelProps) {
 }
 
 export default function contribute(client: PluginClientContext) {
+  client.addSettingsScreen({
+    id: "guide",
+    title: guideMessages.message("guide"),
+    icon: "BookOpen",
+    Component: Guide,
+  });
   return client.addFilePanel({
     id: "document",
     title: "Docs+",
