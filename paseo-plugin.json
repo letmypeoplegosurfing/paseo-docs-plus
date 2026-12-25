@@ -1,13 +1,19 @@
 {
   "id": "paseo-docs-plus",
   "name": "Docs+",
-  "description": "Watch documents, slides and sheets change as your agent writes them.",
+  "description": "See which words your agent changed in Word, Excel, PowerPoint, PDF and Hangul files, and write Markdown on the finished page.",
   "icon": "assets/icon.png",
-  "media": ["assets/word.png", "assets/live.gif", "assets/hangul.png"],
+  "media": [
+    "assets/changes.png",
+    "assets/live.gif",
+    "assets/notes.png",
+    "assets/markdown.png",
+    "assets/hangul.png"
+  ],
   "translations": {
     "ko": {
       "name": "Docs+",
-      "description": "에이전트가 문서, 발표 자료, 시트를 고치면 바뀐 내용을 바로 보여줍니다."
+      "description": "워드, 엑셀, PPT, PDF, 한글 문서에서 에이전트가 고친 단어를 바로 보여 주고, 마크다운은 완성된 화면에서 편집합니다."
     }
   },
   "requirements": {

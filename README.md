@@ -1,24 +1,20 @@
 # Docs+
 
-**Your agent edits the document. You watch it happen.** Docs+ opens documents, presentations and sheets in [Paseo](https://paseo.sh) and updates the page after every save. Markdown and plain text can be edited, too.
+**Your agent edited the report. See which words.** Docs+ opens office files, PDFs and Hangul documents in [Paseo](https://paseo.sh), marks what changed after every save, and lets you write Markdown on the finished page.
 
-![A Word document that grows as it is saved, with new text marked in green](assets/live.gif)
+![A Word report with the changed words in green and the old text of one of them](assets/changes.png)
 
-No more switching to an office app and reloading to see what the agent wrote.
+- **See what changed.** Green is new, blue has moved, and a red mark opens the old text. ▲ 3/12 ▼ takes you from change to change.
+- **Point at it.** Select a passage, cells or a slide, write a note, and it goes into the agent's chat box with the place and the quote.
+- **Write on the finished page.** Markdown symbols turn into formatting as you type, with merged table cells, Mermaid, formulas and images. Your agent can edit the same file at the same time.
+- **Search scans.** Scanned PDF pages become text, read on your own Paseo host.
+- **One viewer for the common formats.** Word, Excel, PowerPoint, PDF, Hangul, OpenDocument, RTF, CSV, Keynote, Pages and Numbers. Your documents are not sent anywhere.
 
-- **Live after every save.** Your place and zoom stay as they are.
-- **See exactly what changed.** Changed words are green, moved text is blue, and a red mark opens the text that was there before, in Markdown and text files as well. Go from change to change, let the view follow them, or switch the marks off.
-- **Answer on the spot.** Select a passage, cells or a slide, write a note, and put your notes into the chat box of an agent, with the place and the quoted text.
-- **One viewer for the common formats:** Word, PowerPoint, Excel, Hangul, PDF, OpenDocument, RTF, CSV, Keynote, Pages and Numbers, with search, text selection and page numbers.
-- **Write Markdown on the finished page.** Symbols turn into formatting as you type, and blocks can be dragged, turned into others and picked from a **/** menu. Tables can have merged cells, and Mermaid diagrams and images appear in place. Parts that you do not edit keep every byte, and changes that your agent makes at the same time are combined with yours.
-- **Search in scanned PDFs.** The text of scanned pages is recognized on your Paseo host.
-- **Documents stay with you.** They are drawn on your Paseo host and in the app, and are not sent anywhere else. Only images that a Markdown file links from the internet are fetched, by the host, and you can switch that off. Google's link files open their page in a browser.
+![A Markdown page with a to-do list, a diagram and a table with merged cells](assets/markdown.png)
 
-![A Hangul document](assets/hangul.png)
+![A Hangul document with its changes marked](assets/hangul.png)
 
-All other formats are read-only.
-
-Everything it does, and its limits: [OVERVIEW.md](OVERVIEW.md).
+Every feature, shortcut and limit: [Docs+ in detail](docs/DETAILS.md).
 
 ## Install
 
