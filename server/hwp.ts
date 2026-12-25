@@ -9,11 +9,16 @@ const MAX_BYTES = 200 * 1024 * 1024;
 const MAX_OPEN = 3;
 const IDLE_MS = 5 * 60_000;
 
+interface Line {
+  text: string;
+  isCell?: boolean;
+}
+
 interface OpenDocument {
   version: string;
   document: HwpDocument;
-  /** The lines of each page, simplified. Reading them takes a second for a hundred pages. */
-  lines?: Promise<string[][]>;
+  /** The lines of each page. Reading them takes a second for a hundred pages. */
+  lines?: Promise<Line[][]>;
   timer: NodeJS.Timeout;
 }
 
@@ -40,7 +45,7 @@ export async function renderPage(input: { path: string; version: string; page: n
 
 export async function countMatches(input: { path: string; version: string; query: string }) {
   const { lines } = await pageLines(input);
-  return { counts: lines.map((page) => page.join("").split(input.query).length - 1) };
+  return { counts: lines.map((page) => simplify(page.map(({ text }) => text).join("")).split(input.query).length - 1) };
 }
 
 /** Takes the text from the drawn pages, because rhwp's own page text leaves out tables. */
@@ -56,8 +61,8 @@ async function loadVersion(input: { path: string; version: string }): Promise<Op
   return entry;
 }
 
-async function readLines(filePath: string, entry: OpenDocument): Promise<string[][]> {
-  const lines: string[][] = [];
+async function readLines(filePath: string, entry: OpenDocument): Promise<Line[][]> {
+  const lines: Line[][] = [];
   for (let page = 0; page < entry.document.pageCount(); page += 1) {
     lines.push(linesOf(entry.document.renderPageSvg(page)));
     // Let requests for pages through. The document may be closed meanwhile.
@@ -74,25 +79,58 @@ function simplify(text: string): string {
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
-/** Every letter is drawn on its own. Letters next to each other make a line. */
-function linesOf(svg: string): string[] {
-  const lines: string[] = [];
-  let previous = { x: 0, y: 0 };
-  for (const [, attributes, content] of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
-    const number = (name: string) =>
-      Number(new RegExp(` ${name}="([^"]*)"`).exec(attributes)?.[1] ?? 0);
-    const [, moveX = 0, moveY = 0] = /translate\(([-\d.]+)[ ,]+([-\d.]+)/.exec(attributes) ?? [];
-    const x = number("x") + Number(moveX);
-    const y = number("y") + Number(moveY);
-    const size = number("font-size");
-    const isNext =
-      Math.abs(y - previous.y) < size / 2 && x >= previous.x && x - previous.x < size * 3;
-    const text = simplify(decode(content));
-    if (isNext && lines.length) lines[lines.length - 1] += text;
-    else lines.push(text);
-    previous = { x, y };
+/**
+ * Every letter is drawn on its own, and spaces are not drawn. Letters next to each other make a
+ * line. Each table cell is a group of its own, so in there a line can have gaps of any width.
+ */
+function linesOf(svg: string): Line[] {
+  const lines: Line[] = [];
+  const groups: { isCell: boolean }[] = [{ isCell: false }];
+  let last = { x: 0, y: 0, size: 0, width: 0, group: groups[0] };
+  const parts = /<g\b([^>]*)>|<\/g>|<text\b([^>]*)>([\s\S]*?)<\/text>/g;
+  for (const [part, groupAttributes, attributes, content] of svg.matchAll(parts)) {
+    const group = groups[groups.length - 1];
+    if (part === "</g>") {
+      groups.pop();
+    } else if (groupAttributes !== undefined) {
+      if (groupAttributes.endsWith("/")) continue;
+      groups.push({ isCell: group.isCell || groupAttributes.includes("cell-clip") });
+    } else {
+      const number = (name: string) =>
+        Number(new RegExp(` ${name}="([^"]*)"`).exec(attributes)?.[1] ?? 0);
+      const [, moveX = 0, moveY = 0] = /translate\(([-\d.]+)[ ,]+([-\d.]+)/.exec(attributes) ?? [];
+      const text = decode(content);
+      const letter = {
+        width: widthOf(text) * number("font-size"),
+        x: number("x") + Number(moveX),
+        y: number("y") + Number(moveY),
+        size: number("font-size"),
+        group,
+      };
+      const size = Math.max(letter.size, last.size);
+      const right = letter.x - last.x;
+      const down = letter.y - last.y;
+      const isBeside =
+        Math.abs(down) < size / 2 && right >= 0 && (group.isCell || right < size * 3);
+      // Vertical text. Lines are further apart than its letters, even with a space between them.
+      const isBelow = Math.abs(right) < size / 4 && down > 0 && down < size * 1.55;
+      if (lines.length && group === last.group && (isBeside || isBelow)) {
+        const isSpace = isBeside && right > last.width + size * 0.2;
+        lines[lines.length - 1].text += (isSpace ? " " : "") + text;
+      } else {
+        lines.push(group.isCell ? { text, isCell: true } : { text });
+      }
+      last = letter;
+    }
   }
-  return lines.filter(Boolean);
+  return lines.filter(({ text }) => /\S/.test(text));
+}
+
+/** About how wide a letter is, as a part of its height. The drawing does not tell. */
+function widthOf(letter: string): number {
+  if (/[\u1100-\uffff]/.test(letter)) return 1;
+  if (/[iljtfrI.,:;'|!()[\]]/.test(letter)) return 0.35;
+  return /[A-Zmw%@&]/.test(letter) ? 0.8 : 0.55;
 }
 
 function decode(content: string): string {

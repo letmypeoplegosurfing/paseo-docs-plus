@@ -1,0 +1,3 @@
+﻿# BOM
+
+no final newline

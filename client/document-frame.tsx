@@ -1,26 +1,37 @@
-import { type PluginFilePanelProps, useSettings, useTranslation } from "@getpaseo/plugin/client";
+import {
+  openExternalUrl,
+  type PluginFilePanelProps,
+  useSettings,
+  useTranslation,
+} from "@getpaseo/plugin/client";
 import { HtmlFrame, type HtmlFrameHandle, Loading } from "@getpaseo/plugin/client/ui";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { z } from "zod";
 import { viewOptions } from "../shared/view-options";
 import { messages } from "./messages";
-import { viewerHtml } from "./viewer-frame";
+import { NoteList, useNotes } from "./notes";
+import { noteSchema } from "./note-message";
+import { FRAME_LABELS, type FrameLabels, viewerHtml } from "./viewer-frame";
 
 const commonMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
   z.object({ type: z.literal("shown") }),
   z.object({ type: z.literal("highlight"), value: z.boolean() }),
   z.object({ type: z.literal("link"), url: z.string() }),
+  z.object({ type: z.literal("note"), note: noteSchema }),
+  z.object({ type: z.literal("missing"), ids: z.array(z.number()) }),
 ]);
 
 export type PostToFrame = (message: unknown) => void;
 
 /** What every document looks like around its pages: toolbar, loading and failure. */
 export function DocumentFrame<Content>({
-  panel: { theme, navigation, workspaceId },
+  panel,
   content,
   failure,
+  note,
+  footer,
   style,
   script,
   send,
@@ -30,12 +41,17 @@ export function DocumentFrame<Content>({
   /** `send` runs each time this changes. */
   content: Content | null;
   failure?: string;
+  /** Tells how the picture differs from the original program. */
+  note?: string;
+  /** Appears below the document. */
+  footer?: ReactNode;
   style: string;
   /** See `viewerHtml`. */
   script: string;
   send(content: Content, post: PostToFrame): void;
   onMessage(message: unknown, post: PostToFrame): void;
 }) {
+  const { theme, navigation, workspaceId, file } = panel;
   const { t } = useTranslation(messages);
   const frame = useRef<HtmlFrameHandle>(null);
   const isReady = useRef(false);
@@ -62,22 +78,20 @@ export function DocumentFrame<Content>({
   };
   useEffect(sendOptions, [highlight]);
 
+  const [notes, changeNotes] = useNotes(file.path);
+  const sendNotes = () => {
+    if (isReady.current) post({ type: "notes", notes });
+  };
+  useEffect(sendNotes, [notes.length]);
+
   const html = useMemo(
     () =>
       viewerHtml({
         theme,
-        labels: {
-          zoomIn: t("zoomIn"),
-          zoomOut: t("zoomOut"),
-          fitWidth: t("fitWidth"),
-          page: t("page"),
-          find: t("find"),
-          previous: t("previous"),
-          next: t("next"),
-          changes: t("changes"),
-          follow: t("follow"),
-          highlight: t("highlight"),
-        },
+        labels: Object.fromEntries(
+          // The frame puts in the numbers itself.
+          FRAME_LABELS.map((name) => [name, t(name, { page: "{{page}}", row: "{{row}}", first: "{{first}}", last: "{{last}}" })]),
+        ) as FrameLabels,
         style,
         script,
       }),
@@ -97,6 +111,7 @@ export function DocumentFrame<Content>({
           if (message?.type === "ready") {
             isReady.current = true;
             sendOptions();
+            sendNotes();
             sendContent();
           } else if (message?.type === "shown") {
             setIsShown(true);
@@ -105,13 +120,27 @@ export function DocumentFrame<Content>({
               const { values, revision } = options;
               void options.save({ ...values, highlightChanges: message.value }, revision);
             }
+          } else if (message?.type === "note") {
+            changeNotes((last) => [...last, { ...message.note, id: (last.at(-1)?.id ?? 0) + 1 }]);
+          } else if (message?.type === "missing") {
+            changeNotes((last) =>
+              last.map((note) => ({ ...note, isMissing: message.ids.includes(note.id) })),
+            );
           } else if (message?.type === "link") {
-            navigation?.openBrowser?.({ url: message.url, workspaceId });
+            const { url } = message;
+            // Only the desktop app has a browser of its own.
+            if (navigation?.openBrowser) navigation.openBrowser({ url, workspaceId });
+            else if (/^https?:/i.test(url)) void openExternalUrl(url).catch(() => {});
           } else {
             onMessage(value, post);
           }
         }}
       />
+      {isShown && note && (
+        <Text style={{ padding: 8, fontSize: 12, color: theme.colors.foregroundMuted }}>{note}</Text>
+      )}
+      {isShown && footer}
+      <NoteList panel={panel} notes={notes} onChange={changeNotes} />
       {isShown ? (
         isStale && (
           <Text style={{ padding: 8, fontSize: 12, color: theme.colors.statusWarning }}>

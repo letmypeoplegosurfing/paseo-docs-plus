@@ -1,13 +1,10 @@
 import { type PluginFilePanelProps, useFileBytes, useTranslation } from "@getpaseo/plugin/client";
 import { useState } from "react";
 import { z } from "zod";
-import { toBase64 } from "./base64";
-import { DocumentFrame, type PostToFrame } from "./document-frame";
+import { DocumentFrame } from "./document-frame";
 import { messages } from "./messages";
+import { RECEIVE_BYTES, sendBytes } from "./send-bytes";
 import libraries from "./vendor/libraries.json";
-
-/** A message to the frame can hold 4 MB. A multiple of 3 bytes gives base64 without padding. */
-const PART_BYTES = 2_100_000;
 
 const resultMessage = z.object({
   type: z.literal("result"),
@@ -16,23 +13,16 @@ const resultMessage = z.object({
 
 const STYLE = `
 .docx-wrapper { display: contents !important; }
-#pages section.docx { margin: 0 !important; background: #fff; color: #000;
+#pages section.docx { position: relative; margin: 0 !important; background: #fff; color: #000;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }`;
 
 const SCRIPT = `${libraries.script}
+${RECEIVE_BYTES}
 const drawn = async () => {};
 const countMatches = async (query) => pages.map((page) => rangesOn(readPage(page), query).length);
-const pageLines = async () => pages.map((page) =>
-  Array.from(page.querySelectorAll("p"), (line) => simplify(line.textContent)).filter(Boolean));
-let parts = [];
+const pageLines = async () => pages.map(linesIn);
 let latest = 0;
-onMessage(async ({ type, index, data, last }) => {
-  if (type !== "part") return;
-  if (index === 0) parts = [];
-  parts.push(Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0)));
-  if (!last) return;
-  const file = new Blob(parts);
-  parts = [];
+onBytes(async (file) => {
   const turn = (latest += 1);
   try {
     // Prepare it out of sight, so an update does not flash.
@@ -55,18 +45,6 @@ onMessage(async ({ type, index, data, last }) => {
     post({ type: "result", failure: { reason, notZip: /zip|central directory/i.test(reason) } });
   }
 });`;
-
-function sendBytes(bytes: Uint8Array, post: PostToFrame) {
-  for (let index = 0; index === 0 || index * PART_BYTES < bytes.length; index += 1) {
-    const end = (index + 1) * PART_BYTES;
-    post({
-      type: "part",
-      index,
-      data: toBase64(bytes.subarray(index * PART_BYTES, end)),
-      last: end >= bytes.length,
-    });
-  }
-}
 
 export function DocxPanel(props: PluginFilePanelProps) {
   const { t } = useTranslation(messages);

@@ -33,9 +33,18 @@ export const countMatchesRpc = defineRpc({
   output: z.object({ counts: z.array(z.number()) }),
 });
 
-/** The text of each page, simplified like the query above, to tell what an update changed. */
+/** The text of each page, to tell what an update changed. See `Line` in viewer/compare.ts. */
 export const pageLinesRpc = defineRpc({
   name: "document.lines",
   input: z.object({ path: z.string(), version: z.string() }),
-  output: z.object({ lines: z.array(z.array(z.string())) }),
+  output: z.object({
+    lines: z.array(
+      z.array(
+        z.object({
+          text: z.string(),
+          isCell: z.boolean().optional(),
+        }),
+      ),
+    ),
+  }),
 });

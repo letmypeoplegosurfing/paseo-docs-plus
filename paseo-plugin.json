@@ -1,13 +1,13 @@
 {
   "id": "paseo-docs-plus",
   "name": "Docs+",
-  "description": "Watch Word and Hangul documents change as your agent writes them.",
+  "description": "Watch documents, slides and sheets change as your agent writes them.",
   "icon": "assets/icon.png",
   "media": ["assets/word.png", "assets/live.gif", "assets/hangul.png"],
   "translations": {
     "ko": {
       "name": "Docs+",
-      "description": "에이전트가 Word와 한글 문서를 고치면 바뀐 내용을 바로 보여줍니다."
+      "description": "에이전트가 문서, 발표 자료, 시트를 고치면 바뀐 내용을 바로 보여줍니다."
     }
   },
   "requirements": {

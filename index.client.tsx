@@ -1,14 +1,10 @@
 import type { PluginClientContext, PluginFilePanelProps } from "@getpaseo/plugin/client";
-import { DocxPanel } from "./client/docx-panel";
+import { extensions, panelFor } from "./client/formats";
 import { Guide, guideMessages } from "./client/guide";
-import { HwpPanel } from "./client/hwp-panel";
-
-const HWP = ["hwp", "hwpx"];
-const WORD = ["docx", "docm", "dotx", "dotm"];
 
 function DocumentPanel(props: PluginFilePanelProps) {
-  const isHwp = HWP.some((extension) => props.file.name.toLowerCase().endsWith(`.${extension}`));
-  return isHwp ? <HwpPanel {...props} /> : <DocxPanel {...props} />;
+  const Panel = panelFor(props.file.name);
+  return <Panel {...props} />;
 }
 
 export default function contribute(client: PluginClientContext) {
@@ -22,7 +18,7 @@ export default function contribute(client: PluginClientContext) {
     id: "document",
     title: "Docs+",
     icon: "FileText",
-    files: { extensions: [...HWP, ...WORD] },
+    files: { extensions },
     Component: DocumentPanel,
   });
 }

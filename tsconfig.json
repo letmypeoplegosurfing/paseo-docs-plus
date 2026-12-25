@@ -21,5 +21,11 @@
   "include": [
     "**/*.ts",
     "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "frame",
+    "viewer",
+    "test"
   ]
 }

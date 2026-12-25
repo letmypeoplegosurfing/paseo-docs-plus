@@ -4,9 +4,11 @@ import { useEffect } from "react";
 import { z } from "zod";
 import { countMatchesRpc, openDocumentRpc, pageLinesRpc, renderPageRpc } from "../shared/hwp";
 import { DocumentFrame, type PostToFrame } from "./document-frame";
+import { STATIC_DRAWING } from "./static-drawing";
 
 /** A message to the frame can hold 4 MB, and a page with pictures can be larger. */
 const PART_LENGTH = 1_000_000;
+const PART_PAGES = 100;
 
 const requestMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("need"), page: z.number() }),
@@ -15,15 +17,16 @@ const requestMessage = z.discriminatedUnion("type", [
 ]);
 
 const STYLE = `
-.page { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); overflow: hidden; }
+.page { position: relative; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); overflow: hidden; }
 .page text { white-space: pre; }`;
 
 // Only pages near the view are in the frame, so documents with hundreds of pages stay fast.
-const SCRIPT = `
+const SCRIPT = `${STATIC_DRAWING}
 const parts = new Map();
 const waiting = new Map();
 let counted = () => {};
 let listed = () => {};
+let lines = [];
 const pageLines = () => new Promise((resolve) => {
   listed = resolve;
   post({ type: "lines" });
@@ -35,25 +38,6 @@ const countMatches = (query) => new Promise((resolve) => {
   counted = resolve;
   post({ type: "count", query });
 });
-// Documents can come from anyone, so only shapes, text and pictures inside the file are kept.
-const STATIC = new Set(("svg g defs symbol use title desc path rect circle ellipse line polyline polygon "
-  + "text tspan image clipPath mask pattern marker linearGradient radialGradient stop filter feBlend "
-  + "feColorMatrix feComponentTransfer feComposite feDropShadow feFlood feFuncA feFuncB feFuncG "
-  + "feFuncR feGaussianBlur feMerge feMergeNode feMorphology feOffset").split(" "));
-function staticSvg(text) {
-  // Nothing runs or loads in a document made by the parser.
-  const svg = new DOMParser().parseFromString(text, "text/html").body.querySelector("svg");
-  for (const element of svg?.querySelectorAll("*") ?? []) {
-    if (element.namespaceURI !== svg.namespaceURI || !STATIC.has(element.localName)) element.remove();
-  }
-  for (const element of svg ? [svg, ...svg.querySelectorAll("*")] : []) {
-    for (const { name, value } of [...element.attributes]) {
-      const isLink = /(^|:)(href|src)$/i.test(name);
-      if (/^on/i.test(name) || (isLink && !/^(#|data:image\\/)/i.test(value))) element.removeAttribute(name);
-    }
-  }
-  return svg ? [svg] : [];
-}
 const observer = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     const page = Number(target.dataset.page);
@@ -91,22 +75,21 @@ onMessage((message) => {
     if (!pages[page]?.dataset.asked) return;
     // Pages use the same ids for different things.
     const drawing = svg.replace(/( id="|url\\(#|href="#)/g, "$1p" + page + "-");
-    pages[page].replaceChildren(...staticSvg(drawing));
+    pages[page].replaceChildren(...staticNodes(drawing));
     pages[page].dataset.drawn = "1";
-    markChanges();
+    markChanges(page);
     waiting.get(page)?.();
     waiting.delete(page);
   } else if (message.type === "counts") {
     counted(message.counts);
   } else if (message.type === "lines") {
-    listed(message.lines);
+    lines = message.isFirst ? message.lines : [...lines, ...message.lines];
+    if (message.last) listed(lines);
   }
 });
 // Every letter is an element of its own, so lines and spaces have to come from their places.
-addEventListener("copy", (event) => {
-  const selection = getSelection();
-  if (event.target instanceof HTMLInputElement || !selection.rangeCount) return;
-  const range = selection.getRangeAt(0);
+function selectedText() {
+  const range = getSelection().getRangeAt(0);
   let copied = "";
   let previous;
   for (const element of container.querySelectorAll("text")) {
@@ -119,7 +102,12 @@ addEventListener("copy", (event) => {
     copied += element.textContent;
     previous = box;
   }
-  event.clipboardData.setData("text/plain", copied);
+  return copied;
+}
+addEventListener("copy", (event) => {
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
+    || !getSelection().rangeCount) return;
+  event.clipboardData.setData("text/plain", selectedText());
   event.preventDefault();
 });`;
 
@@ -182,7 +170,12 @@ export function HwpPanel(props: PluginFilePanelProps) {
             .catch(report);
         } else {
           pageLines(source)
-            .then(({ lines }) => post({ type: "lines", lines }))
+            .then(({ lines }) => {
+              for (let from = 0; from === 0 || from < lines.length; from += PART_PAGES) {
+                const part = lines.slice(from, from + PART_PAGES);
+                post({ type: "lines", lines: part, isFirst: !from, last: from + PART_PAGES >= lines.length });
+              }
+            })
             .catch(report);
         }
       }}
