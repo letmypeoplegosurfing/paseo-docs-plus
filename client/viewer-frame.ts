@@ -1,4 +1,5 @@
 import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
+import { themeMessage } from "./text-frame";
 import viewer from "./vendor/viewer.json";
 
 /** What the frame says, by the names of the messages. */
@@ -10,11 +11,13 @@ export const FRAME_LABELS = [
   "find",
   "previous",
   "next",
+  "close",
+  "viewOptions",
   "previousChange",
   "nextChange",
   "notCompared",
   "follow",
-  "highlight",
+  "highlightChanges",
   "deletedText",
   "textBefore",
   "movedFrom",
@@ -38,8 +41,8 @@ export const FRAME_LABELS = [
 export type FrameLabels = Record<(typeof FRAME_LABELS)[number], string>;
 
 /**
- * The page that shows a document of any format, with one toolbar for zoom, page numbers and
- * search. It runs in a sandbox without network access.
+ * The page that shows a document of any format, with the same bar as the editor, see
+ * viewer/bar.ts. It runs in a sandbox without network access.
  *
  * `script` draws one format. It gets these functions:
  * - `post(message)` sends to the panel, `onMessage(listener)` receives from it.
@@ -66,32 +69,15 @@ export function viewerHtml(input: {
   script: string;
 }): string {
   const { theme, labels, style = "", script } = input;
-  const { colors } = theme;
-  const attribute = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-  const button = (id: string, label: string, text: string) =>
-    `<button id="${id}" title="${attribute(label)}" aria-label="${attribute(label)}">${text}</button>`;
+  const { colors, isDark } = themeMessage(theme);
+  const names = Object.entries(colors).map(([name, color]) => `--${name}: ${color};`).join(" ");
   return `<style>
-:root { --surface: ${colors.surface0}; --raised: ${colors.surface2}; --text: ${colors.foreground};
-  --muted: ${colors.foregroundMuted}; --line: ${colors.border}; --accent: ${colors.accent};
-  --on-accent: ${colors.accentForeground}; }
+:root { ${names} }
 html, body { margin: 0; height: 100%; }
 body { position: relative; display: flex; flex-direction: column; background: ${colors.surface1}; }
-#bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px;
-  padding: 4px 8px; white-space: nowrap;
-  font: 12px system-ui, sans-serif; color: ${colors.foregroundMuted};
-  background: ${colors.surface0}; border-bottom: 1px solid ${colors.border}; }
-#bar button { min-width: 26px; height: 24px; padding: 0 6px; border: 0; border-radius: 5px;
-  font: inherit; color: inherit; background: none; cursor: pointer; }
-#bar button:hover { background: ${colors.surface2}; }
-#bar input { width: 40px; height: 20px; padding: 0 4px; box-sizing: border-box; text-align: right;
+#bar #number { width: 40px; height: 20px; padding: 0 4px; box-sizing: border-box; text-align: right;
   font: inherit; color: ${colors.foreground}; background: ${colors.surface1};
   border: 1px solid ${colors.border}; border-radius: 4px; }
-#bar #query { flex: 0 1 160px; min-width: 80px; text-align: left; }
-#bar .space { flex: 1; }
-#bar [hidden] { display: none; }
-#bar #follow[aria-pressed="true"] { color: ${colors.accentForeground}; background: ${colors.accent}; }
-/* The button is a sample of the marks that it switches. */
-#bar #highlight[aria-pressed="true"] { color: ${colors.foreground}; background: rgba(46, 204, 113, 0.3); }
 /* Letters can reach into the box of the next one, so the colors have to be translucent. */
 ::highlight(changes) { background-color: rgba(46, 204, 113, 0.3); }
 ::highlight(moved) { background-color: rgba(77, 116, 240, 0.25); }
@@ -114,28 +100,46 @@ div.mark { position: absolute; }
   display: flex; flex-direction: column; align-items: center; gap: 16px; }
 ${style}
 </style>
-<div id="bar">
-  <input id="number" inputmode="numeric" aria-label="${attribute(labels.page)}"><span id="total"></span>
-  <span id="changes"></span>
-  <span id="notes"></span>
-  <button id="follow" aria-pressed="false">${attribute(labels.follow)}</button>
-  <button id="highlight" aria-pressed="true">${attribute(labels.highlight)}</button>
-  <span class="space"></span>
-  <span id="count"></span>
-  <input id="query" type="search" placeholder="${attribute(labels.find)}" aria-label="${attribute(labels.find)}">
-  ${button("previous", labels.previous, "↑")}${button("next", labels.next, "↓")}
-  ${button("out", labels.zoomOut, "−")}<span id="percent"></span>${button("in", labels.zoomIn, "+")}
-  ${button("fit", labels.fitWidth, "↔")}
-</div>
 <div id="scroll"><div id="pages"></div></div>
 <script id="viewer">${viewer.script}</script>
 <script>
+viewer.finishSyllables();
 const post = (message) => window.parent.postMessage(message, "*");
 const onMessage = (listener) => addEventListener("message", (event) => {
   if (event.source === window.parent) listener(event.data);
 });
 const $ = (id) => document.getElementById(id);
 const LABELS = ${JSON.stringify(labels).replace(/</g, "\\u003c")};
+document.documentElement.dataset.scheme = "${isDark ? "dark" : "light"}";
+let searchTimer;
+const bar = viewer.createBar({
+  t: (name) => LABELS[name],
+  start: [viewer.h("input", { id: "number", inputmode: "numeric", "aria-label": LABELS.page }), viewer.h("span", { id: "total" })],
+  zoom: { step: (direction) => step(direction > 0 ? 1.2 : 1 / 1.2), reset: () => fit(), resetLabel: LABELS.fitWidth },
+  menu: () => [
+    { id: "fitWidth", label: LABELS.fitWidth, isOn: fitted, run: () => { if (fitted) { fitted = false; applyZoom(1); } else fit(); } },
+    { id: "highlightChanges", label: LABELS.highlightChanges, isOn: highlighting, run: () => {
+      setHighlighting(!highlighting);
+      post({ type: "highlight", value: highlighting });
+    } },
+    { id: "follow", label: LABELS.follow, isOn: following, run: () => {
+      following = !following;
+      if (following && list.current < 0) list.step(1);
+    } },
+  ],
+  find: {
+    selected: () => hasSelection() ? selectedText().trim() : "",
+    // Looking through a long document for every letter would be too much.
+    search: (query) => {
+      clearTimeout(searchTimer);
+      if (query.trim()) searchTimer = setTimeout(() => find(1), 250);
+      else resetSearch();
+    },
+    step: (direction) => { clearTimeout(searchTimer); find(direction); },
+    end: () => { clearTimeout(searchTimer); resetSearch(); },
+  },
+});
+document.body.prepend(...bar.elements);
 const scroller = $("scroll");
 const container = $("pages");
 let pages = [];
@@ -150,7 +154,7 @@ function applyZoom(next) {
   const part = before ? (top - before.top) / before.height : 0;
   zoom = Math.min(5, Math.max(0.2, next));
   container.style.zoom = zoom;
-  $("percent").textContent = Math.round(zoom * 100) + "%";
+  bar.showZoom(zoom);
   // Keep the place that was at the top.
   const after = pages[page]?.getBoundingClientRect();
   if (after) scroller.scrollTop += after.top - top + part * after.height;
@@ -196,13 +200,10 @@ function setPages(nodes, elements) {
   scroller.scrollTop = scrollTop;
   scroller.scrollLeft = scrollLeft;
   showNumber();
-  resetSearch();
+  searchAgain();
   post({ type: "shown" });
   compare();
 }
-$("in").onclick = () => step(1.2);
-$("out").onclick = () => step(1 / 1.2);
-$("fit").onclick = fit;
 $("number").onfocus = (event) => event.target.select();
 $("number").onblur = showNumber;
 $("number").onkeydown = (event) => {
@@ -217,19 +218,12 @@ scroller.addEventListener("wheel", (event) => {
   event.preventDefault();
   step(Math.exp(-event.deltaY / 200));
 }, { passive: false });
-addEventListener("keydown", (event) => {
-  if (!event.metaKey && !event.ctrlKey) return;
-  if (event.key === "=" || event.key === "+") step(1.2);
-  else if (event.key === "-") step(1 / 1.2);
-  else if (event.key === "0") fit();
-  else if (event.key === "f") $("query").select();
-  else return;
-  event.preventDefault();
-});
+addEventListener("keydown", (event) => bar.key(event), true);
 
 // Search ignores spaces and case: line breaks and justified text do not store their spaces alike.
 const simplify = (text) => Array.from(text.replace(/\\s+/g, ""), (letter) => letter.toLowerCase()).join("");
-let search = { query: "", counts: [], total: 0, current: -1 };
+const noSearch = { query: "", counts: [], total: 0, current: -1 };
+let search = noSearch;
 /** Shadows repeat the letters that they belong to. */
 const isDecoration = (node) => node.parentElement.getAttribute("aria-hidden") === "true";
 const squash = (text) => text.replace(/\\s+/g, "");
@@ -585,26 +579,19 @@ async function showChange(index, isAsked) {
   popup.hide();
   if (isAsked && anchor && (old !== undefined || from)) openPopup(index, anchor);
 }
-$("follow").onclick = () => {
-  following = !following;
-  $("follow").setAttribute("aria-pressed", following);
-  if (following && list.current < 0) list.step(1);
-};
-
 function setHighlighting(value) {
   highlighting = value;
-  $("highlight").setAttribute("aria-pressed", value);
   markChanges();
 }
-$("highlight").onclick = () => {
-  setHighlighting(!highlighting);
-  post({ type: "highlight", value: highlighting });
-};
 onMessage((message) => { if (message.type === "highlight") setHighlighting(message.value); });
 
 // Notes for the agent. The panel collects them and tells about those that it has.
 function isSlides() { return false; }
 function selectedText() { return getSelection().toString(); }
+function hasSelection() {
+  const selection = getSelection();
+  return !selection.isCollapsed && container.contains(selection.anchorNode);
+}
 function targetOf() {
   const selection = getSelection();
   const range = selection.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0) : null;
@@ -617,9 +604,7 @@ function targetOf() {
     isUncertain: [...pages[first].querySelectorAll(".word")].some((word) => range.intersectsNode(word)) || undefined };
 }
 function markNoted(isWriting) {
-  const selection = getSelection();
-  const isOnPage = isWriting && !selection.isCollapsed && container.contains(selection.anchorNode);
-  paint("noted", isOnPage ? [selection.getRangeAt(0).cloneRange()] : []);
+  paint("noted", isWriting && hasSelection() ? [getSelection().getRangeAt(0).cloneRange()] : []);
 }
 /** Only DOCX files tell in the page what is a heading. */
 function headingAbove(range) {
@@ -657,15 +642,20 @@ function clearMatches() {
   paint("match", []);
 }
 function resetSearch() {
-  search = { query: "", counts: [], total: 0, current: -1 };
+  search = noSearch;
   clearMatches();
-  $("count").textContent = "";
+  bar.showMatches("");
+}
+/** Counts again in a new version, which must not move the view. */
+function searchAgain() {
+  resetSearch();
+  // The new version has to be complete.
+  if (bar.isFinding()) setTimeout(() => find(0));
 }
 let unread = 0;
 function showCount() {
-  if (!search.query) return;
-  const place = search.total ? search.current + 1 + " / " + search.total : unread ? "" : "0";
-  $("count").textContent = place + (unread ? " …" : "");
+  if (!search.query || search.isCounting) return;
+  bar.showMatches(search.current + 1 + "/" + search.total + (unread ? " …" : ""));
 }
 const matchesBefore = (page) => search.counts.slice(0, page).reduce((sum, count) => sum + count, 0);
 function foundText(page, count) {
@@ -688,21 +678,34 @@ function foundText(page, count) {
   showCount();
 }
 async function find(direction) {
-  const query = simplify($("query").value);
+  const query = simplify(bar.query.value);
   if (!query) return resetSearch();
   if (query !== search.query) {
-    const started = { query, counts: [], total: 0, current: -1 };
+    // Start with the page in view, and with the same one while someone goes on typing.
+    const isTyping = search.shownAt === scroller.scrollTop;
+    const started = { query, counts: [], total: 0, current: -1, from: isTyping ? search.from : currentPage(), isCounting: true };
     search = started;
-    $("count").textContent = "…";
+    bar.showMatches("…");
     const counts = await countMatches(query);
     if (search !== started) return;
+    search.isCounting = false;
     search.counts = counts;
     search.total = matchesBefore(counts.length);
     search.top = scroller.scrollTop;
-    // Start with the page in view.
-    search.current = matchesBefore(currentPage()) - (direction > 0 ? 1 : 0);
+    if (search.total) search.current = matchesBefore(search.from) - (direction < 0 ? 0 : 1);
+  } else {
+    if (search.isCounting) return;
+    search.from = undefined;
   }
   if (!search.total) { showCount(); return clearMatches(); }
+  if (!direction) {
+    showCount();
+    const counted = search;
+    const inView = currentPage();
+    await drawn(inView);
+    if (search === counted && search.from !== undefined) paint("matches", rangesOn(readPage(pages[inView]), query));
+    return;
+  }
   search.current = (search.current + direction + search.total) % search.total;
   showCount();
   let index = search.current;
@@ -719,15 +722,8 @@ async function find(direction) {
   if (!range) return;
   paint("match", [range]);
   reveal(range.getBoundingClientRect());
+  if (search.from !== undefined) search.shownAt = scroller.scrollTop;
 }
-$("next").onclick = () => find(1);
-$("previous").onclick = () => find(-1);
-$("query").oninput = () => { if (!$("query").value) resetSearch(); };
-$("query").onkeydown = (event) => {
-  if (event.isComposing) return;
-  if (event.key === "Enter") find(event.shiftKey ? -1 : 1);
-  else if (event.key === "Escape") { event.target.value = ""; resetSearch(); event.target.blur(); }
-};
 new ResizeObserver(() => { if (fitted) fit(); }).observe(scroller);
 // The frame must not navigate. Follow links inside the document and hand others to the panel.
 addEventListener("click", (event) => {
@@ -739,6 +735,7 @@ addEventListener("click", (event) => {
   else if (/^https?:/i.test(href)) post({ type: "link", url: href });
 }, true);
 ${script}
+viewer.forwardKeys(post);
 post({ type: "ready" });
 </script>`;
 }

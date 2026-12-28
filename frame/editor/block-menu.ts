@@ -4,7 +4,7 @@ import { schema } from "../markdown/schema";
 import { blockAt, isContainer, kindOf } from "./blocks";
 import { targetOf } from "./block-selection";
 import { deleteBlocks, duplicateBlocks, moveBlocks, toggleAll } from "./commands";
-import { isMac, isTouch, type MenuItem } from "./dom";
+import { isMac, isTouch, type MenuItem } from "../../viewer/dom";
 import type { Env } from "./env";
 import { currentKind, kindItems } from "./kinds";
 import { type cellPlace, tableItems } from "./table";

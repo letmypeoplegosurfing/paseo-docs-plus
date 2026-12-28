@@ -29,8 +29,9 @@ import {
   toggleAll,
   toggleKind,
 } from "./commands";
-import { hasPopup, isMod, openMenu } from "./dom";
+import { hasPopup, isMod, openMenu } from "../../viewer/dom";
 import type { Env } from "./env";
+import { emojis } from "./emoji";
 import { finder } from "./find";
 import { elementOf, Handles } from "./handles";
 import { highlighting, isLanguage } from "./highlight";
@@ -38,7 +39,7 @@ import { enterBlock, isNewBlock, linkAddress, markdownInput, undoBlockConversion
 import { nodeViews } from "./node-views";
 import { slashMenu, type SlashOptions } from "./slash";
 import { cellPlace, enterCell, nextCell, regularTables, TableControls } from "./table";
-import { editLink, linkCard, selectionToolbar } from "./toolbar";
+import { linkCard, selectionToolbar } from "./toolbar";
 
 const { nodes, marks } = schema;
 
@@ -251,7 +252,6 @@ function keys(env: Env): Record<string, Command> {
     "Mod-e": block(toggleMark(marks.code)),
     "Mod-Shift-s": block(toggleMark(marks.strike)),
     "Mod-Shift-x": block(toggleMark(marks.strike)),
-    "Mod-k": (_state, _dispatch, view) => Boolean(view && editLink(view, env)) || true,
     "Mod-d": block(duplicateBlocks),
     "Mod-Shift-ArrowUp": block(moveBlocks(-1)),
     "Mod-Shift-ArrowDown": block(moveBlocks(1)),
@@ -450,6 +450,7 @@ export class Visual {
       selectedBlocks,
       openCode,
       changeMarks,
+      emojis,
       finder,
       ...(isEditable ? [placeholders(env), selectionToolbar(env, copy, options.addNote)] : []),
       new Plugin({ filterTransaction: ({ docChanged, doc: next, before }) => !docChanged || !isMisplaced(next, before) }),

@@ -18,7 +18,7 @@ test("the packed script is up to date", async () => {
 test("the scripts of all frames can be parsed", () => {
   const labels = Object.fromEntries(FRAME_LABELS.map((name) => [name, `</script>"${name}`])) as FrameLabels;
   for (const script of [WORD_SCRIPT, SLIDES_SCRIPT, PDF_SCRIPT, DRAWINGS_SCRIPT].map((own) => PAGE_SCRIPT + own).concat(SHEET_SCRIPT)) {
-    const html = viewerHtml({ theme: { colors: {} } as never, labels, script });
+    const html = viewerHtml({ theme: { colors: { surface0: "#ffffff" } } as never, labels, script });
     const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(([, code]) => code);
     assert.equal(scripts.length, 2);
     for (const code of scripts) new Function(code);

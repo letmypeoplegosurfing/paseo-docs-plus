@@ -3,7 +3,7 @@ import { schema } from "../markdown/schema";
 import { blockAt, blocksIn, type Kind, kindOf, lastOf, outOfTable, parentOf, pathAt } from "./blocks";
 import { cursorIn, targetOf } from "./block-selection";
 import { turnInto } from "./commands";
-import type { MenuItem } from "./dom";
+import type { MenuItem } from "../../viewer/dom";
 import type { Env } from "./env";
 import { insertBlocks } from "./commands";
 

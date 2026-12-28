@@ -7,9 +7,6 @@ export const page = `
   --zoom: 1;
   --text-size: 1rem;
   --line-height: 1.5;
-  /* The names that the parts from viewer/ use. */
-  --surface: var(--surface0); --raised: var(--surface1); --text: var(--foreground); --muted: var(--foregroundMuted);
-  --line: var(--border); --on-accent: var(--accentForeground);
   --change-current: rgba(20, 30, 40, 0.16);
   --heading-line: 1.3;
   --heading-weight: 600;
@@ -20,32 +17,21 @@ export const page = `
   --block-y: 0.1875rem; --block-x: 0.125rem; --between: 0.0625rem;
   --page-width: 44.25rem;
   --bullet-indent: 1.7em; --number-indent: 1.6em;
-  --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji";
   --mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans Mono CJK KR", monospace;
   --ink: rgb(55, 53, 47);
-  --quiet: rgba(55, 53, 47, 0.65);
-  --faint: rgba(55, 53, 47, 0.4);
-  --rule: rgba(55, 53, 47, 0.16);
   --code-ink: #eb5757;
   --code-back: rgba(135, 131, 120, 0.15);
   --panel: rgb(247, 246, 243);
-  --hover: rgba(55, 53, 47, 0.06);
   --select: rgba(35, 131, 226, 0.16);
-  --shadow: 0 0 0 1px rgba(15, 15, 15, 0.05), 0 3px 6px rgba(15, 15, 15, 0.1), 0 9px 24px rgba(15, 15, 15, 0.2);
   --hl-word: #8250a8; --hl-text: #2f7d4f; --hl-number: #a8571b; --hl-name: #2a6cb0; --hl-note: #7d7a73;
   color-scheme: light;
 }
 :root[data-scheme="dark"] {
   --change-current: rgba(255, 255, 255, 0.24);
   --ink: rgba(255, 255, 255, 0.81);
-  --quiet: rgba(255, 255, 255, 0.55);
-  --faint: rgba(255, 255, 255, 0.3);
-  --rule: rgba(255, 255, 255, 0.14);
   --code-back: rgba(135, 131, 120, 0.25);
   --panel: rgba(255, 255, 255, 0.05);
-  --hover: rgba(255, 255, 255, 0.06);
   --select: rgba(35, 131, 226, 0.3);
-  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 3px 6px rgba(0, 0, 0, 0.3), 0 9px 24px rgba(0, 0, 0, 0.5);
   --hl-word: #c79bee; --hl-text: #8ccf9f; --hl-number: #e8a870; --hl-name: #82b7f0; --hl-note: #918e87;
   color-scheme: dark;
 }
@@ -55,26 +41,14 @@ body { margin: 0; height: 100%; display: flex; flex-direction: column; overflow:
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
-/* Around the text. These parts keep their size at every zoom. */
-#bar, #find, #banner { font: 12px/1.4 var(--sans); color: var(--foregroundMuted); background: var(--surface0); }
-#bar { display: flex; align-items: center; gap: 4px; padding: 4px 8px; white-space: nowrap; border-bottom: 1px solid var(--border); }
-#bar button, #find button { min-width: 26px; height: 24px; padding: 0 6px; border-radius: 5px; }
-#bar button:hover, #find button:hover { background: var(--surface2); }
-#bar svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-#bar .space { flex: 1; }
+/* Around the text. These parts keep their size at every zoom. The bar is in viewer/style.ts. */
+#banner { font: 12px/1.4 var(--sans); color: var(--foregroundMuted); background: var(--surface0); }
 #bar #words { overflow: hidden; text-overflow: ellipsis; }
 #bar #status[data-state="failed"], #bar #status[data-state="conflict"], #bar #status[data-state="deleted"],
 #bar #status[data-state="unencodable"] { color: var(--statusDanger); }
 #bar #status { flex: none; }
 #bar #status:empty { display: none; }
-#bar #changes, #bar #notes { flex: none; }
 #bar #source[aria-pressed="true"] { color: var(--accentForeground); background: var(--accent); }
-#find { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; border-bottom: 1px solid var(--border); }
-#find .group { display: flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; }
-#find input { width: 170px; min-width: 60px; flex: 0 1 170px; height: 24px; padding: 0 6px; box-sizing: border-box; font: inherit;
-  color: var(--foreground); background: var(--surface1); border: 1px solid var(--border); border-radius: 5px; }
-#find #matches { min-width: 32px; }
-#find #close { margin-left: auto; }
 #banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; max-height: 45%; overflow: auto;
   color: var(--foreground); background: var(--surface2); border-bottom: 1px solid var(--border); }
 #banner .text { flex: 1 1 240px; }
@@ -105,12 +79,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #outline:hover [data-depth="2"] { padding-left: 28px; }
 #outline:hover [data-depth="3"] { padding-left: 40px; }
 @media (max-width: 640px), (pointer: coarse) {
-  #outline, #zoomIn, #zoomOut, #percent { display: none; }
+  #outline, #zoomIn, #zoomOut { display: none; }
   /* The number of words gives way to the changes. */
   #bar:has(.changes:not([hidden])) #words { display: none; }
-  #bar { gap: 0; }
-  #bar .add-note { font-size: 0; }
-  #bar .add-note::before { content: "✎"; font-size: 15px; }
 }
 
 /* The page */
@@ -261,6 +232,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .no-marks .old-marks { display: none; }
 .noted { background-color: rgba(255, 200, 0, 0.4); }
 .old-marks { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+/* The code stays in the text and takes up no space. */
+.emoji-code { font-size: 0; letter-spacing: 0; }
 .match { background: rgba(255, 200, 0, 0.4); }
 .match.current { background: rgba(255, 120, 0, 0.6); }
 .hljs-keyword, .hljs-literal, .hljs-tag, .hljs-doctag, .hljs-type { color: var(--hl-word); }
@@ -289,23 +262,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ProseMirror-focused .ProseMirror-gapcursor { display: block; }
 .ProseMirror-separator { display: inline !important; border: none !important; margin: 0 !important; width: 0 !important; height: 0 !important; }
 
-/* Menus and small windows */
-.popup, .toolbar { position: fixed; z-index: 20; font: 14px/1.2 var(--sans); color: var(--foreground); background: var(--surface0); border-radius: 8px; box-shadow: var(--shadow); }
-.menu-box { outline: none; }
-.menu { width: 264px; max-width: calc(100vw - 16px); max-height: min(380px, 60vh); overflow-y: auto; padding: 4px; box-sizing: border-box; }
-.menu-group { padding: 10px 8px 6px; font-size: 12px; font-weight: 500; color: var(--quiet); }
-.menu-group:empty, .menu-line { height: 1px; margin: 4px; padding: 0; background: var(--rule); }
-.menu-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 4px 8px; border-radius: 5px; text-align: left; }
-.menu-item[aria-selected="true"] { background: var(--hover); }
-.menu-item.danger[aria-selected="true"] { color: var(--statusDanger); }
-.menu-icon, .toolbar button, .touch-bar button { filter: grayscale(1); }
+/* Small windows. Menus are in viewer/style.ts. */
+.toolbar button, .touch-bar button { filter: grayscale(1); }
 .toolbar [aria-pressed="true"], .touch-bar [aria-pressed="true"] { filter: none; }
-.menu-icon { flex: none; width: 22px; text-align: center; font-size: 13px; color: var(--quiet); white-space: nowrap; }
-.menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menu-hint, .menu-check { flex: none; font-size: 12px; color: var(--faint); }
-.menu-check { color: var(--quiet); }
-.menu-search { display: block; width: calc(100% - 16px); margin: 8px 8px 4px; height: 28px; padding: 0 8px; box-sizing: border-box; font: inherit; color: inherit;
-  background: var(--hover); border: 0; border-radius: 5px; outline: none; }
 .toolbar { display: flex; align-items: center; padding: 3px; }
 .toolbar button { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 5px; }
 .toolbar button:hover { background: var(--hover); }
@@ -324,9 +283,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .touch-bar { flex: none; display: flex; overflow-x: auto; border-top: 1px solid var(--border); background: var(--surface0); user-select: none; -webkit-user-select: none; }
 .touch-bar button { flex: none; min-width: 44px; height: 44px; font: 17px/1 var(--sans); color: var(--quiet); }
 @media (pointer: coarse) {
-  .menu-item { min-height: 42px; }
   .code-bar, .source-button { opacity: 1; }
-  .edit-box input, .edit-box textarea, #find input { font-size: 16px; }
+  .edit-box input, .edit-box textarea { font-size: 16px; }
 }
 
 /* Text as it is in the file */

@@ -9,6 +9,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { z } from "zod";
 import { viewOptions } from "../shared/view-options";
+import { useAppKeys } from "./app-keys";
 import { messages } from "./messages";
 import { NoteList, useNotes } from "./notes";
 import { noteSchema } from "./note-message";
@@ -54,6 +55,7 @@ export function DocumentFrame<Content>({
   const { theme, navigation, workspaceId, file } = panel;
   const { t } = useTranslation(messages);
   const frame = useRef<HtmlFrameHandle>(null);
+  const appKeys = useAppKeys(panel);
   const isReady = useRef(false);
   const [isShown, setIsShown] = useState(false);
   // A program that is still writing leaves an unreadable file for a moment.
@@ -100,13 +102,14 @@ export function DocumentFrame<Content>({
 
   const cover = [StyleSheet.absoluteFill, { backgroundColor: theme.colors.surface0 }];
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.surface0 }}>
+    <View ref={appKeys.ref} style={{ flex: 1, backgroundColor: theme.colors.surface0 }}>
       <HtmlFrame
         ref={frame}
         fill
         html={html}
         testID="document-frame"
         onMessage={(value) => {
+          if (appKeys.receive(value)) return;
           const message = commonMessage.safeParse(value).data;
           if (message?.type === "ready") {
             isReady.current = true;

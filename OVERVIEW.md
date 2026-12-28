@@ -15,7 +15,7 @@ Select a paragraph, some cells or a slide and write a note. Docs+ puts your note
 - Markdown symbols turn into formatting as you type. **/** inserts tables, to-dos, toggles, callouts and more, and blocks move by dragging.
 - Merge table cells, draw Mermaid diagrams, write formulas and paste images.
 - Write in a file while your agent edits it. Both changes are kept, and if you changed the same lines, you choose.
-- Opening a file never changes it, and only the blocks that you edit are written again.
+- Markdown is shown by GitHub's rules. Opening it never changes it, and only the blocks that you edit are written again.
 
 ## Search scans, too
 

@@ -3,88 +3,110 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { mathFromMarkdown } from "mdast-util-math";
-import { cjkFriendlyExtension } from "micromark-extension-cjk-friendly";
-import { gfmStrikethroughCjkFriendly } from "micromark-extension-cjk-friendly-gfm-strikethrough";
 import { frontmatter } from "micromark-extension-frontmatter";
 import { gfm } from "micromark-extension-gfm";
 import { math } from "micromark-extension-math";
-import type {
-  Code,
-  Construct,
-  Effects,
-  Extension,
-  State,
-  TokenizeContext,
-} from "micromark-util-types";
+import type { Code, Effects, Extension, State, TokenizeContext } from "micromark-util-types";
 
 const DOLLAR = 36;
+const BACKTICK = 96;
 const isSpace = (code: Code) => code === null || code < 0 || code === 32;
-const isDigit = (code: Code) => code !== null && code >= 48 && code <= 57;
+const isEol = (code: Code) => code !== null && code < -2;
+const isWord = (code: Code) => code !== null && code > 0 && /\w/.test(String.fromCharCode(code));
+/** After a space or a bracket, a formula can start. The others are the end of a format or of a cell. */
+const canOpen = (code: Code) => isSpace(code) || "(*_~`>|".includes(String.fromCharCode(code as number));
 
 /**
- * Lets a single dollar start a formula only where Pandoc does, so that prices stay text: no space
- * inside the dollars, and no digit after them.
+ * Formulas in a text, where GitHub finds them: $x$ and $$x$$ stand between spaces or signs, so that
+ * prices stay text, and $`x`$ stands anywhere.
  */
-function carefulMath(): Extension {
-  const extension = math();
-  const original = extension.text?.[DOLLAR] as Construct;
-  const guard: Construct = {
-    partial: true,
-    tokenize(effects, ok, nok) {
-      let previous: Code = null;
-      const inside: State = (code) => {
-        if (code === null) return nok(code);
-        if (code === DOLLAR) {
-          if (isSpace(previous)) return nok(code);
-          effects.consume(code);
-          return after;
-        }
-        previous = code;
-        effects.consume(code);
-        return inside;
-      };
-      const after: State = (code) => {
-        if (isDigit(code)) return nok(code);
-        effects.exit("data");
-        return ok(code);
-      };
-      const second: State = (code) => {
-        if (code === DOLLAR) {
-          effects.exit("data");
-          return ok(code);
-        }
-        return isSpace(code) ? nok(code) : inside(code);
-      };
-      return (code) => {
-        effects.enter("data");
-        effects.consume(code);
-        return second;
-      };
-    },
+function tokenizeFormula(this: TokenizeContext, effects: Effects, ok: State, nok: State): State {
+  const { previous } = this;
+  let dollars = 0;
+  let ticks = 0;
+  let last: Code = null;
+  let size = 0;
+
+  const start: State = (code) => {
+    effects.enter("mathText");
+    effects.enter("mathTextSequence");
+    return open(code);
   };
-  return {
-    ...extension,
-    text: {
-      [DOLLAR]: {
-        ...original,
-        tokenize(this: TokenizeContext, effects: Effects, ok: State, nok: State) {
-          return effects.check(guard, original.tokenize.call(this, effects, ok, nok), nok);
-        },
-      },
-    },
+  const open: State = (code) => {
+    if (code === DOLLAR && !ticks && dollars < 2) {
+      dollars += 1;
+      effects.consume(code);
+      return open;
+    }
+    if (code === BACKTICK && dollars === 1) {
+      ticks += 1;
+      effects.consume(code);
+      return open;
+    }
+    if (code === DOLLAR || code === BACKTICK || code === null || (!ticks && (isSpace(code) || !canOpen(previous)))) return nok(code);
+    effects.exit("mathTextSequence");
+    return between(code);
   };
+  const between: State = (code) => {
+    if (code === null) return nok(code);
+    if (isEol(code)) {
+      last = code;
+      effects.enter("lineEnding");
+      effects.consume(code);
+      effects.exit("lineEnding");
+      return between;
+    }
+    if (code === (ticks ? BACKTICK : DOLLAR)) {
+      size = 0;
+      effects.enter("mathTextSequence");
+      return close(code);
+    }
+    effects.enter("mathTextData");
+    return data(code);
+  };
+  const data: State = (code) => {
+    if (code === null || isEol(code) || code === (ticks ? BACKTICK : DOLLAR)) {
+      effects.exit("mathTextData");
+      return between(code);
+    }
+    last = code;
+    effects.consume(code);
+    return data;
+  };
+  const close: State = (code) => {
+    if (ticks) {
+      if (code === BACKTICK) {
+        size += 1;
+        effects.consume(code);
+        return close;
+      }
+      if (size === ticks) return code === DOLLAR ? finish(code) : nok(code);
+      // Other backticks are a part of the formula.
+      effects.exit("mathTextSequence").type = "mathTextData";
+      return between(code);
+    }
+    if (isSpace(last)) return nok(code);
+    size += 1;
+    if (size === dollars) return finish(code);
+    effects.consume(code);
+    return (next) => (next === DOLLAR ? close(next) : nok(next));
+  };
+  const finish: State = (code) => {
+    effects.consume(code);
+    return (next) => {
+      if (!ticks && isWord(next)) return nok(next);
+      effects.exit("mathTextSequence");
+      effects.exit("mathText");
+      return ok(next);
+    };
+  };
+  return start;
 }
 
-const common = () => [frontmatter(["yaml", "toml"]), carefulMath()];
-/** Accepts emphasis next to Korean particles and brackets, which plain CommonMark refuses. */
-const friendly = [gfm(), ...common(), cjkFriendlyExtension(), gfmStrikethroughCjkFriendly()];
-/** What GitHub and most other programs accept. */
-const strict = [gfm(), ...common()];
-const mdast = [gfmFromMarkdown(), frontmatterFromMarkdown(["yaml", "toml"]), mathFromMarkdown()];
+const formulas: Extension = { ...math(), text: { [DOLLAR]: { name: "mathText", tokenize: tokenizeFormula } } };
 
-export function parseSyntax(markdown: string, options: { strict?: boolean } = {}): Root {
-  return fromMarkdown(markdown, {
-    extensions: options.strict ? strict : friendly,
-    mdastExtensions: mdast,
-  });
-}
+/** Markdown as GitHub reads it. */
+const extensions = [gfm(), frontmatter(), formulas];
+const mdastExtensions = [gfmFromMarkdown(), frontmatterFromMarkdown(), mathFromMarkdown()];
+
+export const parseSyntax = (markdown: string): Root => fromMarkdown(markdown, { extensions, mdastExtensions });

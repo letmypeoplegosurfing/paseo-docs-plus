@@ -3,7 +3,7 @@ import { schema } from "../markdown/schema";
 import { blockAt, blocksIn, isInside, lastOf, outOfTable, parentOf, type Path, pathAt, positionOf } from "./blocks";
 import { BlockSelection } from "./block-selection";
 import { emptyLike, emptyText, insertBlocks, moveTo } from "./commands";
-import { h, isTouch, openMenu } from "./dom";
+import { h, isTouch, openMenu } from "../../viewer/dom";
 import type { Env } from "./env";
 import { blockItems } from "./block-menu";
 

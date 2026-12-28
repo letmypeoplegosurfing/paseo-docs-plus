@@ -1,5 +1,6 @@
 import type { Env } from "./env";
-import { h } from "./dom";
+import { h } from "../../viewer/dom";
+import { withEmojis } from "./emoji";
 
 const TAGS = new Set(
   (
@@ -21,7 +22,10 @@ export function sanitize(html: string, env: Env): DocumentFragment {
 }
 
 function clean(node: Node, env: Env): Node[] {
-  if (node.nodeType === Node.TEXT_NODE) return [document.createTextNode(node.nodeValue ?? "")];
+  if (node.nodeType === Node.TEXT_NODE) {
+    const text = node.nodeValue ?? "";
+    return [document.createTextNode(node.parentElement?.closest("code, pre") ? text : withEmojis(text))];
+  }
   if (!(node instanceof HTMLElement) && node.nodeType !== Node.ELEMENT_NODE) return [];
   const element = node as HTMLElement;
   const name = element.localName;

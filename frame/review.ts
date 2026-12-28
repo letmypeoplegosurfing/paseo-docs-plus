@@ -4,7 +4,7 @@ import { type Address, createNotes, cutQuote, type NoteTarget } from "../viewer/
 import { createPopup } from "../viewer/popup";
 import { button } from "../viewer/style";
 import { compareLines, type Found, isTooLarge, type Mark, marksOf, readLines, Series, type TextLine } from "./changes";
-import { h, isTouch } from "./editor/dom";
+import { h, isTouch } from "../viewer/dom";
 import type { Env } from "./editor/env";
 import type { Surface } from "./surface";
 

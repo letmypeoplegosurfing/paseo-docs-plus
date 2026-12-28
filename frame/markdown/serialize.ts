@@ -201,11 +201,9 @@ export class Serializer {
       case "code_block":
         return writeCode(node, origin);
       case "math_block":
-        return `$$\n${attrs.value}\n$$`;
-      case "front_matter": {
-        const fence = /^(---|\+\+\+)/.exec(origin?.source ?? "")?.[1] ?? "---";
-        return `${fence}\n${attrs.value}\n${fence}`;
-      }
+        return attrs.fence ? fenced(attrs.value as string, attrs.fence as string) : `$$\n${attrs.value}\n$$`;
+      case "front_matter":
+        return `---\n${attrs.value}\n---`;
       case "html_block":
       case "definition":
         return attrs.value as string;
@@ -349,7 +347,7 @@ export class Serializer {
     const sections = sectionsOf(table);
     const lines = [`<table${more}>`];
     if (caption !== null) lines.push(`<caption>${caption}</caption>`);
-    if (cols) lines.push("<colgroup>", ...cols.map((width) => (width ? `<col width="${width}">` : "<col>")), "</colgroup>");
+    if (cols) lines.push("<colgroup>", ...cols.map((width) => (width.startsWith(" ") ? `<col${width}>` : width ? `<col width="${width}">` : "<col>")), "</colgroup>");
     sources.forEach((source, index) => {
       if (sections[index] !== sections[index - 1]) lines.push(...between(sections[index - 1], sections[index]));
       lines.push(source);
@@ -547,7 +545,7 @@ export class Serializer {
       return isCell ? text.replace(/\\?\n/g, "<br>") : text;
     };
     const plain = write(false);
-    if (this.isLeaf(plain, node, true)) return plain;
+    if (this.isLeaf(plain, node)) return plain;
     const clean = (text: string) => text.replaceAll(ESCAPE, "");
     const withStarts = (text: string) => (isHeading || isCell ? text : escapeLineStarts(text));
     let escaped = withStarts(write(true));
@@ -564,21 +562,19 @@ export class Serializer {
       at = escaped.lastIndexOf(ESCAPE, at - 1);
       if (at < 0) break;
       const without = escaped.slice(0, at) + escaped.slice(at + 2);
-      if (this.isLeaf(clean(without), node, true)) escaped = without;
+      if (this.isLeaf(clean(without), node)) escaped = without;
     }
     return clean(escaped);
   }
 
-  /** Strict means that programs without support for Korean emphasis have to agree, too. */
-  private isLeaf(source: string, node: Node, strict = false): boolean {
-    if (strict && !this.isLeaf(source, node)) return false;
+  private isLeaf(source: string, node: Node): boolean {
     if (node.type.name.startsWith("table_")) {
       const text = this.withDefinitions(`| ${source} |\n|---|`);
-      const table = parseMarkdown(text, { strict }).doc.child(0);
+      const table = parseMarkdown(text).doc.child(0);
       const cell = table.type.name === "table" ? table.child(0) : null;
       return cell?.childCount === 1 && isSameContent(cell.child(0), node);
     }
-    const { doc } = parseMarkdown(this.withDefinitions(source), { strict });
+    const { doc } = parseMarkdown(this.withDefinitions(source));
     return doc.childCount - this.definitionCount === 1 && isSame(doc.child(0), node);
   }
 }
@@ -661,11 +657,16 @@ function writeCode(node: Node, origin: Origin | undefined): string {
   if (origin && !fence && !node.attrs.info && text.trim() && !/^\s*\n|\n\s*$/.test(text)) {
     return `    ${indent(text, "    ")}`;
   }
-  const letter = fence?.[0] ?? "`";
-  const longest = longestRun(text, letter === "~" ? /~+/g : /`+/g);
-  const marks = letter.repeat(Math.max(fence?.length ?? 3, longest >= 3 ? longest + 1 : 3));
   const isKept = info !== undefined && origin?.node.attrs.info === node.attrs.info;
-  return `${marks}${isKept ? info : node.attrs.info}\n${text}${text ? "\n" : ""}${marks}`;
+  return fenced(text, `${fence ?? "```"}${isKept ? info : node.attrs.info}`);
+}
+
+/** Puts a text between fences. `first` is the line that opens it. */
+function fenced(text: string, first: string): string {
+  const [, fence, info] = /^(`+|~+)(.*)$/.exec(first) ?? ["", "```", first];
+  const longest = longestRun(text, fence[0] === "~" ? /~+/g : /`+/g);
+  const marks = fence[0].repeat(Math.max(fence.length, longest >= 3 ? longest + 1 : 3));
+  return `${marks}${info}\n${text}${text ? "\n" : ""}${marks}`;
 }
 
 /** Symbols that start a block when they are the first in a line. */
@@ -682,7 +683,6 @@ function escapeLineStarts(text: string): string {
 
 class InlineWriter {
   private result = "";
-  private isAfterFormula = false;
   private isInLink = false;
 
   constructor(
@@ -715,7 +715,8 @@ class InlineWriter {
       const node = nodes[index];
       const left = node.marks.filter((mark) => !mark.isInSet(open));
       if (!left.length) {
-        this.leaf(node);
+        const after = nodes[index + 1];
+        this.leaf(node, after ? edgeOf(after, open, true) : next);
         index += 1;
         continue;
       }
@@ -823,7 +824,8 @@ class InlineWriter {
     if (reference && !this.isLost(reference)) {
       const label = this.result.slice(start).replaceAll(ESCAPE, "").replace(/\s+/g, " ");
       const isLabel = reference.label.replace(/\s+/g, " ").toLowerCase() === label.toLowerCase();
-      const end = { shortcut: "", collapsed: "[]" }[reference.kind];
+      // Brackets right after it would be its address or its label.
+      const end = { shortcut: /^[([]/.test(next) ? "[]" : "", collapsed: "[]" }[reference.kind];
       this.result += isLabel && end !== undefined ? `]${end}` : `][${reference.label}]`;
     } else {
       this.result += `](${this.pipes(writeAddress(href), "%7C")}${this.pipes(writeTitle(title))})`;
@@ -831,23 +833,23 @@ class InlineWriter {
   }
 
   private text(text: string): string {
-    // A dollar sign before a digit is money.
-    if (this.isAfterFormula && /^\d/.test(text)) return `&#${text.charCodeAt(0)};${this.text(text.slice(1))}`;
     if (!this.options.escape) return text;
     if (this.options.withAddresses || this.isInLink) return escapeText(text);
     return text.split(ADDRESS).map((part, index) => (index % 2 ? part : escapeText(part))).join("");
   }
 
-  private formula(value: string): string {
-    return this.options.isCell ? value.replace(/(?<!\\)\|/g, "\\vert ") : value;
+  /** Dollars alone do not work next to letters. */
+  private formula(node: Node, next: string): string {
+    const { value, dollars } = node.attrs as { value: string; dollars: string };
+    const text = this.options.isCell ? value.replace(/(?<!\\)\|/g, "\\vert ") : value;
+    const isFree = /(?:^|[\s(*_~`>|])$/.test(this.result) && !/^\w/.test(next) && !/\$|^\s|\s$/.test(text);
+    if (!dollars.includes("`") && (isFree || !text.trim())) return dollars + text + dollars;
+    const ticks = "`".repeat(longestRun(text, /`+/g) + 1);
+    const space = /^`|`$|^ .*[^ ].* $/.test(text) ? " " : "";
+    return `$${ticks}${space}${text}${space}${ticks}$`;
   }
 
-  private leaf(node: Node): void {
-    this.writeNode(node);
-    this.isAfterFormula = node.type.name === "math_inline";
-  }
-
-  private writeNode(node: Node): void {
+  private leaf(node: Node, next: string): void {
     const { attrs } = node;
     switch (node.type.name) {
       case "text":
@@ -878,7 +880,7 @@ class InlineWriter {
         break;
       }
       case "math_inline":
-        this.result += `${attrs.dollars}${this.formula(attrs.value as string)}${attrs.dollars}`;
+        this.result += this.formula(node, next);
         break;
       case "footnote_reference":
         this.result += `[^${attrs.label}]`;

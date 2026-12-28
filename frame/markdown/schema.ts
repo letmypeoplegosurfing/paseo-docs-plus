@@ -156,10 +156,11 @@ const nodes: Record<string, NodeSpec> = {
     parseDOM: [{ tag: "hr" }],
     toDOM: () => ["hr"],
   },
-  math_block: atom("math-block", { value: "" }, "block cell"),
+  /** Without a fence, it stands between lines of $$. */
+  math_block: atom("math-block", { value: "", fence: "" }, "block cell"),
   /** HTML that is shown as it would look, without its scripts. */
   html_block: atom("html-block", { value: "" }, "block cell"),
-  front_matter: atom("front-matter", { value: "", fence: "---" }),
+  front_matter: atom("front-matter", { value: "" }),
   /** The target of a link by reference. */
   definition: atom("definition", { value: "" }),
   footnote: {

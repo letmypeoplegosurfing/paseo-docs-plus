@@ -4,7 +4,7 @@ import type { EditorView, NodeView, NodeViewConstructor } from "prosemirror-view
 import { attributesOf } from "../markdown/entities";
 import { parseSummary } from "../markdown/html";
 import { CALLOUTS, schema } from "../markdown/schema";
-import { h, openMenu, openPopup } from "./dom";
+import { h, openMenu, openPopup } from "../../viewer/dom";
 import type { Env } from "./env";
 import { languageName, languageOf, languages } from "./highlight";
 import { isSafe, sanitize, showImage } from "./sanitize";
@@ -215,7 +215,7 @@ function footnoteView(node: Node): NodeView {
 
 /** Sets what a table, a cell or an image says about its look in HTML. */
 function setLook(element: HTMLElement, more: string): void {
-  for (const [name, value] of Object.entries(attributesOf(more))) element.setAttribute(name, value);
+  for (const [name, value] of Object.entries(attributesOf(more))) if (name !== "style") element.setAttribute(name, value);
 }
 
 function tableView(node: Node): NodeView {
@@ -224,7 +224,7 @@ function tableView(node: Node): NodeView {
   const show = ({ attrs }: Node) => {
     const cols = (attrs.cols as string[] | null)?.map((width) => {
       const col = h("col");
-      if (width) col.style.width = /^\d+$/.test(width) ? `${width}px` : width;
+      if (width && !width.startsWith(" ")) col.style.width = /^\d+$/.test(width) ? `${width}px` : width;
       return col;
     });
     const caption = attrs.caption ? h("caption", { contenteditable: "false" }) : null;

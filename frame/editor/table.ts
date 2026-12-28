@@ -5,7 +5,7 @@ import type { EditorView } from "prosemirror-view";
 import { childrenOf, isSimple, needsHtml, readCaption, writeCaption } from "../markdown/html";
 import { schema } from "../markdown/schema";
 import { ALONE } from "./blocks";
-import { h, type MenuItem, openMenu } from "./dom";
+import { h, type MenuItem, openMenu } from "../../viewer/dom";
 import type { Env } from "./env";
 import {
   around,

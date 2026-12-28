@@ -8,7 +8,7 @@ import { schema } from "../markdown/schema";
 import { blockItems } from "./block-menu";
 import { BlockSelection } from "./block-selection";
 import { copyText } from "./node-views";
-import { h, isMac, isTouch, openMenu, openPopup } from "./dom";
+import { h, isMac, isTouch, openMenu, openPopup } from "../../viewer/dom";
 import type { Env } from "./env";
 import { currentKind, kindItems } from "./kinds";
 import { cellPlace, tableItems } from "./table";
@@ -141,7 +141,7 @@ function formatButtons(view: EditorView, env: Env): HTMLButtonElement[] {
     button.dataset.mark = type.name;
     return button;
   };
-  const link = h("button", { tabindex: -1, title: `${env.t("link")} ${MOD}K`, "aria-label": env.t("link") }, "🔗︎");
+  const link = h("button", { tabindex: -1, title: env.t("link"), "aria-label": env.t("link") }, "🔗︎");
   link.dataset.mark = "link";
   link.addEventListener("click", () => editLink(view, env));
   const math = h("button", { tabindex: -1, title: env.t("formula"), "aria-label": env.t("formula") }, "√x");
@@ -203,7 +203,7 @@ export function selectionToolbar(env: Env, copy: () => void, addNote: () => void
       };
       const cellItems = () => tableItems(view, env, run);
       cells.addEventListener("click", () => openMenu(cellItems(), cells.getBoundingClientRect()));
-      const element = h("div", { class: "toolbar", role: "toolbar", hidden: true }, kind, ...forCells, ...formatButtons(view, env), cells, noteButton(env, addNote), more);
+      const element = h("div", { class: "popup toolbar", role: "toolbar", hidden: true }, kind, ...forCells, ...formatButtons(view, env), cells, noteButton(env, addNote), more);
       element.addEventListener("mousedown", (event) => event.preventDefault());
       document.body.append(element);
       const show = () => {

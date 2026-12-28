@@ -1,6 +1,9 @@
-import { h, isMod, isTouch, type MenuItem, openMenu } from "./editor/dom";
+import { type BarOptions, createBar } from "../viewer/bar";
+import { h, isMod, isTouch, type MenuItem, openMenu } from "../viewer/dom";
+import { finishSyllables, forwardKeys } from "../viewer/keys";
 import type { Env } from "./editor/env";
 import { addImages } from "./editor/clipboard";
+import { withEmojis } from "./editor/emoji";
 import { answer, collector, createEnv, type Message, post, refreshImage } from "./host";
 import { Plain } from "./plain";
 import { Review } from "./review";
@@ -33,6 +36,7 @@ const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 
 document.head.append(h("style", {}, page));
 
+finishSyllables();
 const receiveFile = collector();
 let editor: Editor | null = null;
 
@@ -71,18 +75,13 @@ class Editor {
 
   private readonly status = h("button", { id: "status", tabindex: -1, onclick: () => this.sync.send(true) });
   private readonly count = h("span", { id: "words" });
-  private readonly changes = h("span", { id: "changes" });
-  private readonly notes = h("span", { id: "notes" });
-  private readonly percent = h("button", { id: "percent", onclick: () => this.setZoom(1) }, "100%");
-  private readonly source = h("button", { id: "source", "aria-pressed": "false", onclick: () => this.toggleSource() }, "</>");
+  private readonly source = h("button", { id: "source", tabindex: -1, "aria-pressed": "false", onclick: () => this.toggleSource() }, "</>");
   private readonly banner = h("div", { id: "banner", hidden: true });
   private readonly notice = h("div", { id: "notice", role: "status", hidden: true });
   private readonly main = h("div", { id: "main" });
   private readonly outline = h("nav", { id: "outline", hidden: true });
-  private readonly find: HTMLElement;
-  private readonly query: HTMLInputElement;
+  private readonly bar: ReturnType<typeof createBar>;
   private readonly replacement: HTMLInputElement;
-  private readonly matches = h("span", { id: "matches" });
 
   constructor(private readonly start: Start) {
     const { labels, isEditable } = start;
@@ -105,58 +104,47 @@ class Editor {
       post,
     });
 
-    const button = (id: string, icon: string | Element, run: (event: MouseEvent) => void, isShown = true) =>
-      isShown && h("button", { id, tabindex: -1, title: t(id), "aria-label": t(id), onclick: run }, icon);
     this.source.title = t("sourceMode");
     this.source.setAttribute("aria-label", t("sourceMode"));
-    this.percent.title = t("resetZoom");
-    this.query = h("input", { id: "query", placeholder: t("find"), "aria-label": t("find"), spellcheck: "false" });
     this.replacement = h("input", { id: "replacement", placeholder: t("replaceWith"), "aria-label": t("replaceWith"), spellcheck: "false" });
-    const bar = h(
-      "div",
-      { id: "bar" },
-      this.status,
-      this.count,
-      this.changes,
-      h("span", { class: "space" }),
-      this.notes,
-      button("findOpen", searchIcon(), () => this.openFind()),
-      button("contents", "☰", (event) => this.openContents(event), start.isMarkdown),
-      start.isMarkdown && this.source,
-      button("zoomOut", "−", () => this.stepZoom(-1)),
-      this.percent,
-      button("zoomIn", "+", () => this.stepZoom(1)),
-      button("viewOptions", "⋯", (event) => this.openOptions(event)),
+    const contents = h("button", { id: "contents", tabindex: -1, title: t("contents"), "aria-label": t("contents"), onclick: (event) => this.openContents(event) }, "☰");
+    const fields = h(
+      "span",
+      { class: "group" },
+      this.replacement,
+      h("button", { id: "replace", onclick: () => this.replace(false) }, t("replace")),
+      h("button", { id: "replaceAll", onclick: () => this.replace(true) }, t("replaceAll")),
     );
-    this.find = h(
-      "div",
-      { id: "find", hidden: true },
-      h("span", { class: "group" }, this.query, this.matches, button("previous", "↑", () => this.step(-1)), button("next", "↓", () => this.step(1))),
-      isEditable &&
-        h(
-          "span",
-          { class: "group" },
-          this.replacement,
-          h("button", { id: "replace", onclick: () => this.replace(false) }, t("replace")),
-          h("button", { id: "replaceAll", onclick: () => this.replace(true) }, t("replaceAll")),
-        ),
-      button("close", "✕", () => this.closeFind()),
-    );
-    this.query.addEventListener("input", () => this.search());
-    this.find.addEventListener("keydown", (event) => this.findKey(event));
+    this.replacement.addEventListener("keydown", (event) => {
+      if (event.isComposing || event.key !== "Enter") return;
+      event.preventDefault();
+      this.replace(isMod(event));
+    });
+    this.bar = createBar({
+      t,
+      start: [this.status, this.count],
+      tools: start.isMarkdown ? [contents, this.source] : [],
+      zoom: { step: (direction) => this.stepZoom(direction), reset: () => this.setZoom(1), resetLabel: t("resetZoom") },
+      menu: () => this.viewOptions(),
+      find: this.search,
+      replace: { label: t("findOpen"), fields: isEditable && fields },
+      tabIndex: -1,
+    });
     this.main.append(this.outline);
-    document.body.append(bar, this.find, this.banner, this.main, this.notice);
+    document.body.append(...this.bar.elements, this.banner, this.main, this.notice);
     this.review = new Review({
       t,
       main: this.main,
-      changesBar: this.changes,
-      notesBar: this.notes,
+      changesBar: this.bar.changes,
+      notesBar: this.bar.notes,
       pageLines: () => (this.rich && this.surface ? this.rich.lines(this.surface.getText()) : (this.surface?.lines() ?? [])),
       post,
     });
     if (start.note) this.showBanner(start.note);
     this.applyOptions();
     window.addEventListener("keydown", (event) => this.key(event), true);
+    // The key could close the tab.
+    forwardKeys(post, () => this.sync.hurry());
     window.addEventListener("notice", (event) => this.showNotice((event as CustomEvent<string>).detail));
     // The app may close the frame soon after this.
     window.addEventListener("blur", () => this.sync.send(true));
@@ -261,7 +249,7 @@ class Editor {
     this.countLater();
     clearTimeout(this.outlineTimer);
     this.outlineTimer = window.setTimeout(() => this.showOutline(), 200);
-    if (!this.find.hidden) this.showMatches();
+    if (this.bar.isFinding()) this.showMatches();
     this.review.changed();
   }
 
@@ -283,7 +271,7 @@ class Editor {
 
   private toggleSource(): void {
     if (!this.surface || !this.start.isMarkdown) return;
-    this.closeFind();
+    this.bar.closeFind();
     const { surface, rich } = this;
     this.review.detach();
     const before = this.scroller;
@@ -415,7 +403,7 @@ class Editor {
 
   private setZoom(zoom: number): void {
     this.zoom = zoom;
-    this.percent.textContent = `${Math.round(zoom * 100)}%`;
+    this.bar.showZoom(zoom);
     document.documentElement.style.setProperty("--zoom", String(zoom));
   }
 
@@ -429,7 +417,7 @@ class Editor {
     waiting.forEach((element) => element.dispatchEvent(new Event("refresh")));
   }
 
-  private openOptions(event: MouseEvent): void {
+  private viewOptions(): MenuItem[] {
     const { t } = this;
     const option = (name: keyof ViewOptions): MenuItem => ({
       id: name,
@@ -441,19 +429,13 @@ class Editor {
         post({ type: "option", name, value: this.options[name] });
       },
     });
-    const zoom = (id: string, icon: string, direction: -1 | 1): MenuItem => ({ id, icon, label: t(id), run: () => this.stepZoom(direction) });
-    openMenu(
-      [
-        option("smallText"),
-        option("fullWidth"),
-        option("highlightChanges"),
-        ...(this.start.isMarkdown ? [option("webImages")] : []),
-        { id: "follow", label: t("follow"), isOn: this.review.isFollowing, run: () => this.review.follow(!this.review.isFollowing) },
-        zoom("zoomIn", "+", 1),
-        zoom("zoomOut", "−", -1),
-      ],
-      (event.currentTarget as HTMLElement).getBoundingClientRect(),
-    );
+    return [
+      option("smallText"),
+      option("fullWidth"),
+      option("highlightChanges"),
+      ...(this.start.isMarkdown ? [option("webImages")] : []),
+      { id: "follow", label: t("follow"), isOn: this.review.isFollowing, run: () => this.review.follow(!this.review.isFollowing) },
+    ];
   }
 
   // Headings
@@ -463,7 +445,7 @@ class Editor {
     if (this.surface !== this.rich) this.toggleSource();
     openMenu(
       headings.length
-        ? headings.map(({ level, text, go }, index) => ({ id: String(index), label: `${"\u2003".repeat(level - 1)}${text}`, run: go }))
+        ? headings.map(({ level, text, go }, index) => ({ id: String(index), label: `${"\u2003".repeat(level - 1)}${withEmojis(text)}`, run: go }))
         : [{ id: "none", label: this.t("noHeadings") }],
       (event.currentTarget as HTMLElement).getBoundingClientRect(),
     );
@@ -480,7 +462,7 @@ class Editor {
           "button",
           { tabindex: -1, "data-depth": Math.min(3, level - top), onclick: go },
           h("span", { class: "line" }),
-          h("span", { class: "name" }, text || "—"),
+          h("span", { class: "name" }, withEmojis(text) || "—"),
         ),
       ),
     );
@@ -499,50 +481,31 @@ class Editor {
 
   // Search
 
-  private openFind(): void {
-    const selected = this.surface?.hasSelection() ? (this.surface.words() ?? "") : "";
-    if (selected && !selected.includes("\n")) this.query.value = selected;
-    this.find.hidden = false;
-    this.query.focus();
-    this.query.select();
-    this.search();
-  }
-
-  private closeFind(): void {
-    if (this.find.hidden) return;
-    this.find.hidden = true;
-    this.surface?.endSearch();
-    this.surface?.focus();
-  }
-
-  private search(): void {
-    this.surface?.search(this.query.value);
-    this.showMatches();
-  }
-
-  private step(direction: -1 | 1): void {
-    this.surface?.step(direction);
-    this.showMatches();
-  }
+  private readonly search: BarOptions["find"] = {
+    selected: () => (this.surface?.hasSelection() ? (this.surface.words() ?? "") : ""),
+    search: (query) => {
+      this.surface?.search(query);
+      this.showMatches();
+    },
+    step: (direction) => {
+      this.surface?.step(direction);
+      this.showMatches();
+    },
+    end: () => {
+      this.surface?.endSearch();
+      this.surface?.focus();
+    },
+  };
 
   private replace(all: boolean): void {
-    this.surface?.replace(this.query.value, this.replacement.value, all);
+    this.surface?.replace(this.bar.query.value, this.replacement.value, all);
     this.showMatches();
   }
 
   private showMatches(): void {
-    const [current, count] = this.surface?.matches(this.query.value) ?? [0, 0];
-    this.matches.textContent = this.query.value ? `${current}/${count}` : "";
-  }
-
-  private findKey(event: KeyboardEvent): void {
-    if (event.isComposing) return;
-    if (event.key === "Escape") this.closeFind();
-    else if (event.key === "Enter" && event.target === this.query) this.step(event.shiftKey ? -1 : 1);
-    else if (event.key === "Enter" && event.target === this.replacement) this.replace(isMod(event));
-    else return;
-    event.preventDefault();
-    event.stopPropagation();
+    const query = this.bar.query.value;
+    const [current, count] = this.surface?.matches(query) ?? [0, 0];
+    this.bar.showMatches(query ? `${current}/${count}` : "");
   }
 
   private key(event: KeyboardEvent): void {
@@ -551,16 +514,11 @@ class Editor {
     if (!isMod(event)) return;
     const { code, shiftKey, altKey } = event;
     if (code === "KeyS" && !shiftKey && !altKey) this.sync.send(true);
-    else if (code === "KeyF" && !shiftKey && !altKey) this.openFind();
     else if (code === "KeyF" && altKey) {
-      this.openFind();
+      this.bar.openFind();
       this.replacement.focus();
-    } else if (code === "KeyG" && !altKey && !this.find.hidden) this.step(shiftKey ? -1 : 1);
-    else if (code === "KeyU" && altKey) this.toggleSource();
-    else if ((code === "Equal" || code === "NumpadAdd") && !altKey) this.stepZoom(1);
-    else if ((code === "Minus" || code === "NumpadSubtract") && !altKey) this.stepZoom(-1);
-    else if (code === "Digit0" && !altKey && !shiftKey) this.setZoom(1);
-    else return;
+    } else if (code === "KeyU" && altKey) this.toggleSource();
+    else return this.bar.key(event);
     event.preventDefault();
     event.stopPropagation();
   }
@@ -576,11 +534,6 @@ class Editor {
     visible.addEventListener("resize", fit);
     visible.addEventListener("scroll", fit);
   }
-}
-
-function searchIcon(): Element {
-  const shape = '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>';
-  return new DOMParser().parseFromString(shape, "text/html").body.firstElementChild as Element;
 }
 
 /** Languages without spaces need to know their words. Long texts are counted by spaces. */

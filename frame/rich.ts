@@ -2,7 +2,7 @@ import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, type Transaction } from "prosemirror-state";
 import { redo, undo } from "prosemirror-history";
 import { indent, outdent, selectCurrentBlock } from "./editor/commands";
-import { isTouch } from "./editor/dom";
+import { isTouch } from "../viewer/dom";
 import type { Env } from "./editor/env";
 import { endSearch, replace, search, searchOf, step } from "./editor/find";
 import { changeMarks, copySelection, OUTSIDE, Visual } from "./editor/visual";

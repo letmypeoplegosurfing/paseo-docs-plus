@@ -12,7 +12,7 @@ const PART_PAGES = 100;
 
 const requestMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("need"), page: z.number() }),
-  z.object({ type: z.literal("count"), query: z.string() }),
+  z.object({ type: z.literal("count"), query: z.string(), request: z.number() }),
   z.object({ type: z.literal("lines") }),
 ]);
 
@@ -25,6 +25,7 @@ const SCRIPT = `${STATIC_DRAWING}
 const parts = new Map();
 const waiting = new Map();
 let counted = () => {};
+let lastCount = 0;
 let listed = () => {};
 let lines = [];
 const pageLines = () => new Promise((resolve) => {
@@ -36,7 +37,8 @@ const drawn = (page) => pages[page].dataset.drawn
   : new Promise((resolve) => waiting.set(page, resolve));
 const countMatches = (query) => new Promise((resolve) => {
   counted = resolve;
-  post({ type: "count", query });
+  lastCount += 1;
+  post({ type: "count", query, request: lastCount });
 });
 const observer = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
@@ -81,7 +83,7 @@ onMessage((message) => {
     waiting.get(page)?.();
     waiting.delete(page);
   } else if (message.type === "counts") {
-    counted(message.counts);
+    if (message.request === lastCount) counted(message.counts);
   } else if (message.type === "lines") {
     lines = message.isFirst ? message.lines : [...lines, ...message.lines];
     if (message.last) listed(lines);
@@ -166,7 +168,7 @@ export function HwpPanel(props: PluginFilePanelProps) {
           sendPage(message.page, version, post).catch(report);
         } else if (message.type === "count") {
           countMatches({ ...source, query: message.query })
-            .then(({ counts }) => post({ type: "counts", counts }))
+            .then(({ counts }) => post({ type: "counts", counts, request: message.request }))
             .catch(report);
         } else {
           pageLines(source)

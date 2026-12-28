@@ -53,11 +53,8 @@ type Strip = (line: string) => string;
 
 let lastId = 0;
 
-export function parseMarkdown(
-  markdown: string,
-  options: { strict?: boolean } = {},
-): ParsedDocument {
-  const root = parseSyntax(markdown, options);
+export function parseMarkdown(markdown: string): ParsedDocument {
+  const root = parseSyntax(markdown);
   const reader = new Reader(markdown, definitionsOf(root));
   const content = reader.blocks(root.children, (line) => line, 0);
   const last = root.children.at(-1);
@@ -165,6 +162,10 @@ class Reader {
       case "thematicBreak":
         return this.block("horizontal_rule", {}, [], origin);
       case "code": {
+        if (node.lang === "math" && node.value.trim()) {
+          const [fence] = /^(?:`+|~+)[^\n]*/.exec(source) ?? ["```math"];
+          return this.block("math_block", { value: node.value, fence }, [], origin);
+        }
         const info = [node.lang, node.meta].filter(Boolean).join(" ");
         const content = node.value ? [schema.text(node.value)] : [];
         return this.block("code_block", { info }, content, origin);
@@ -197,9 +198,6 @@ class Reader {
       case "table":
         return this.table(node, strip, origin);
       default:
-        if ("value" in node && origin.source.startsWith("+++")) {
-          return this.block("front_matter", { value: node.value, fence: "+++" }, [], origin);
-        }
         // Something new in the parser. It stays as it is.
         return this.block("html_block", { value: source }, [], origin);
     }
@@ -479,9 +477,13 @@ class Reader {
           });
           break;
         }
-        case "inlineMath":
-          add("math_inline", { value: node.value, dollars: /^\$+/.exec(source)?.[0] ?? "$" });
+        case "inlineMath": {
+          const [dollars] = /^\$+`*/.exec(source) ?? ["$"];
+          // Like in code, a space on both sides is not a part of it.
+          const value = dollars.includes("`") ? node.value.replace(/\n/g, " ").replace(/^ (.*[^ ].*) $/, "$1") : node.value;
+          add("math_inline", { value, dollars });
           break;
+        }
         case "footnoteReference":
           add("footnote_reference", { label: node.label ?? node.identifier });
           break;

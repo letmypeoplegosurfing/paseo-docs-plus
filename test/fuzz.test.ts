@@ -28,7 +28,7 @@ import { randomFrom } from "./random";
 
 const folder = join(process.env.DOCS_PLUS_ROOT ?? "", "test/corpus");
 const KINDS: Kind[] = ["text", "h1", "h3", "bullet", "number", "todo", "toggle", "quote", "callout", "code"];
-const WORDS = ["word", " ", "**", "*", "_", "`", "#", "- ", "1. ", ">", "|", "\\", "<b>", "&amp;", "[a](b)", "한글은", "$", "~~", "\t", "://x.y", "!["];
+const WORDS = ["word", " ", "**", "*", "_", "`", "#", "- ", "1. ", ">", "|", "\\", "<b>", "&amp;", "[a](b)", "한글은", "$", "~~", "~", "(강조)", ":+1:", "\t", "://x.y", "!["];
 /** Repeats single cases, such as ONLY="02-wraps.md:12 05-html.md:7". */
 const ONLY = process.env.ONLY?.split(" ");
 const MARKS = ["strong", "em", "strike", "code"];

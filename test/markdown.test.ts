@@ -108,28 +108,8 @@ test("symbols that were typed as text stay text, with as few backslashes as poss
     const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.text(text)])]);
     const markdown = new Serializer(new Map()).serialize(doc.type.create(null, doc.content));
     assert.ok(isSame(parseMarkdown(markdown).doc, doc), markdown);
-    assert.ok(isSame(parseMarkdown(markdown, { strict: true }).doc, doc), markdown);
     assert.ok(markdown.length <= expected.length, `${markdown} is longer than ${expected}`);
   }
-});
-
-test("bold next to a Korean particle works in other programs, too", () => {
-  const write = (bold: string) => {
-    const doc = schema.node("doc", null, [
-      schema.node("paragraph", null, [
-        schema.text(bold, [schema.mark("strong")]),
-        schema.text("는 중요"),
-      ]),
-    ]);
-    const markdown = new Serializer(new Map()).serialize(doc.type.create(null, doc.content));
-    assert.ok(isSame(parseMarkdown(markdown, { strict: true }).doc, doc), markdown);
-    return markdown;
-  };
-  assert.equal(write("굵게"), "**굵게**는 중요\n");
-  assert.equal(write("굵게(강조)"), "<strong>굵게(강조)</strong>는 중요\n");
-  // Written by hand, it is shown as bold and stays as it is.
-  const { doc } = parseMarkdown("**굵게(강조)**는 중요");
-  assert.equal(doc.child(0).child(0).marks[0].type.name, "strong");
 });
 
 test("wide and fixed spaces are kept", () => {
@@ -207,6 +187,73 @@ function typed(markdown: string, before: string, word: string, marks: string[] =
   tr = followText(tr);
   return { file: new Serializer(origins).serialize(tr.doc), doc: tr.doc };
 }
+
+const struck = (markdown: string) => {
+  const found: string[] = [];
+  parseMarkdown(markdown).doc.descendants((node) => {
+    if (node.marks.some(({ type }) => type.name === "strike")) found.push(node.text ?? "");
+  });
+  return found;
+};
+
+test("one or two tildes strike through, and a backslash keeps them as text", () => {
+  assert.deepEqual(struck("~취소~"), ["취소"]);
+  assert.deepEqual(struck("~~취소~~"), ["취소"]);
+  assert.deepEqual(struck("10~20명, 30~40명"), ["20명, 30"]);
+  assert.deepEqual(struck("10\\~20명, 30\\~40명"), []);
+});
+
+test("ranges typed on the page stay text", () => {
+  const { file, doc } = typed("참가비 명", "명", "10~20, 30~40");
+  assert.match(file, /\\~/);
+  assert.ok(isSame(parseMarkdown(file).doc, doc), file);
+  assert.deepEqual(struck(file), []);
+});
+
+test("editing a line leaves its other symbols as they were written", () => {
+  const texts = ["10\\~20명, 30\\~40명 끝", "~취소~ 끝", "~~취소~~는 끝", "**굵게(강조)**는 끝", "**\"인용\"**이라고 끝", "*기울임(강조)*은 끝", "값 $`x`$ 끝", ":+1: 끝"];
+  for (const text of texts) assert.equal(typed(text, "끝", "새 ").file, text.replace("끝", "새 끝"));
+});
+
+test("formats made on the page survive where their symbols would not work", () => {
+  for (const [name, tag] of [["strong", "strong"], ["em", "em"], ["strike", "del"]]) {
+    const { doc, origins } = parseMarkdown("굵게(강조)는 끝");
+    const { tr } = EditorState.create({ doc });
+    tr.addMark(1, 7, schema.marks[name].create());
+    const file = new Serializer(origins).serialize(tr.doc);
+    assert.equal(file, `<${tag}>굵게(강조)</${tag}>는 끝`);
+    assert.ok(isSame(parseMarkdown(file).doc, tr.doc), file);
+  }
+});
+
+test("formulas are written so that they work next to letters", () => {
+  const write = (...content: (string | Node)[]) => {
+    const parts = content.map((part) => (typeof part === "string" ? schema.text(part) : part));
+    const doc = schema.node("doc", null, [schema.node("paragraph", null, parts)]);
+    const file = new Serializer(new Map()).serialize(doc);
+    assert.ok(isSame(parseMarkdown(file).doc, doc), file);
+    return file;
+  };
+  const formula = schema.node("math_inline", { value: "x" });
+  assert.equal(write("값 ", formula, "는"), "값 $x$는\n");
+  assert.equal(write("값", formula, "는"), "값$`x`$는\n");
+  assert.equal(write("a ", formula, "5"), "a $`x`$5\n");
+  assert.equal(write("a ", schema.node("math_inline", { value: "`x" }), "5"), "a $`` `x ``$5\n");
+});
+
+test("a fence for a formula and a row of plus signs stay as they are", () => {
+  const { doc } = parseMarkdown("~~~~math\nx^2\n~~~~\n\n+++\na = 1\n+++\n");
+  assert.deepEqual(doc.content.content.map(({ type }) => type.name), ["math_block", "paragraph"]);
+  const edited = edit("~~~~math\nx^2\n~~~~\n", (tr) => tr.setNodeAttribute(0, "value", "y"));
+  assert.equal(edited, "~~~~math\ny\n~~~~\n");
+});
+
+test("a style that GitHub ignores is kept in the file", () => {
+  const table = '<table><tr><td style="text-align: center">a</td><td align="right">b</td></tr></table>';
+  const { doc } = parseMarkdown(table);
+  assert.deepEqual([0, 1].map((index) => doc.child(0).child(0).child(index).attrs.align), [null, "right"]);
+  assert.equal(edit(table, (tr, at) => tr.insertText("x", find(at, "a"))), table.replace(">a<", ">xa<"));
+});
 
 // Each of these was once written in a way that read back as something else.
 const ADDRESSES = "Auto https://example.com and https://example.com/bare_url_x and a@b.co.";

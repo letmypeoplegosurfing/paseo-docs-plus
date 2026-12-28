@@ -18,11 +18,13 @@ The tab says so when it shows a simplified preview.
 
 ## Viewing
 
+All documents have the same toolbar. On the left are the page number, or in Markdown and plain text whether the text is saved and its word count, and then the [changes](#changes). On the right are **Add note**, the search, the zoom and the **⋯** menu.
+
 The view follows the file. When an agent or another program saves the document, the tab shows the new version and keeps your place and zoom. A file that is still being written does not replace the version on screen. What changed is marked, as described below.
 
-- Search with **Ctrl+F** or **⌘F**. **Enter** goes to the next match and **Shift+Enter** to the previous one. Search ignores case and spaces. It also finds text on scanned PDF pages.
+- Search with the magnifier, **Ctrl+F** or **⌘F**. **Enter** or **⌘G** goes to the next match, **Shift+Enter** or **Shift+⌘G** to the previous one, and **Esc** closes the search. Search ignores case and spaces. It also finds text on scanned PDF pages.
 - Select and copy text.
-- Go to a page, slide or sheet by its number, zoom with the buttons, the keyboard or a pinch, or fit the page to the width.
+- Go to a page, slide or sheet by its number, zoom with the buttons, the keyboard or a pinch. A click on the percentage, **⌘0** or **Fit width** in the **⋯** menu fits the page to the width. In Markdown and plain text, the first two go back to 100%.
 
 All formats except Markdown and plain text are read-only. Hangul documents are drawn on the Paseo host by rhwp, a WebAssembly library that is part of the plugin, and scanned PDF pages are read there. All other formats are drawn in the app by libraries that are part of the plugin, in a frame without network access that runs no macros or scripts of the document. Documents are not sent anywhere else. The only thing that the plugin fetches from the internet are images that a Markdown file links to, see [Images](#images). What it reads, sends and stores is listed [below](#data).
 
@@ -41,8 +43,8 @@ After every save, the new version is compared with the one before.
 - **▲** and **▼** in the toolbar go to the previous and next change, with a counter such as 3/12, across pages, slides and sheets. The keys are **Alt+↑** and **Alt+↓** (**⌥** on a Mac), after a click into the document. In Markdown and plain text, where these keys move the cursor or a line, they are **F7** for the next and **Shift+F7** for the previous change. On many laptops, F7 needs the **fn** key.
 - Ticks beside the scrollbar show where the changes are. In a workbook, they show those of the sheet in view.
 - Saves that follow each other within a minute count as one series, and the marks show everything that changed since the version before it. The first change after a longer pause starts a new series. What was undone is no longer marked.
-- **Follow changes** goes to the first change of every save. In Markdown and plain text, it is in the **⋯** menu, as is **Highlight changes**.
-- **Highlight changes** switches the marks on and off for all documents on the host.
+- **Follow changes** in the **⋯** menu goes to the first change of every save.
+- **Highlight changes** in the same menu switches the marks on and off for all documents on the host.
 
 | Formats | What is compared |
 | --- | --- |
@@ -78,16 +80,19 @@ The recognized text is stored on the host, so that a page is read only once: in 
 
 ## Editing Markdown and text
 
-You write on the formatted page. Markdown symbols disappear as you type them and take effect at once: `# `, `- `, `1. `, `[] `, `> `, ` ``` ` and `---` at the start of a line, and `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `[text](address)` and `$formula$` anywhere. This also works right before a Korean particle. **⌘Z** right after brings the symbols back as text.
+You write on the formatted page. Markdown symbols disappear as you type them and take effect at once: `# `, `- `, `1. `, `[] `, `> `, ` ``` ` and `---` at the start of a line, and `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `[text](address)` and `$formula$` anywhere. **⌘Z** right after brings the symbols back as text.
+
+Markdown means the same here as on GitHub, see [Same as on GitHub](#same-as-on-github).
 
 - **/** opens a list of blocks: headings, lists, to-dos, toggles, quotes, callouts, tables, code, formulas, diagrams and images.
 - Point at a block for **+** and **⋮⋮**. Drag **⋮⋮** to move the block, or click it to turn it into another kind, duplicate or delete it. **Esc** selects the whole block, and the arrow keys go on from there.
-- Select text for a bar with formats and links. **⌘K** adds a link, and an address that you paste over a selection becomes one.
+- Select text for a bar with formats and links. Its link button adds a link, and an address that you paste over a selection becomes one.
 - Drag, add and delete table rows and columns by their handles, and merge cells, see [Tables](#tables).
 - A code block with the language `mermaid` shows its diagram. Click the diagram to edit its source. **⤢** enlarges it, and a wide one can be scrolled.
 - Paste or drop images. They are stored in an `assets` folder next to the document and never replace a file.
 - **</>** switches between the page and its Markdown source. The list button shows the headings.
 - The **⋯** menu has small text and full width.
+- Shortcuts of Paseo and of other plugins also work while you write, for example **⌘W** to close the tab and **⌘K** for the Command Center. Keys that the editor uses itself stay with it, such as **⌘B** for bold, **⌘E** for code and **⌘D** to duplicate. In a browser, some keys, such as **⌘W**, belong to the browser.
 
 Changes are saved shortly after you stop typing, or at once with **⌘S**. On Windows and Linux, use **Ctrl** instead of **⌘**.
 
@@ -99,6 +104,17 @@ Your file stays yours:
 - Toggles are stored as `<details>` and callouts as GitHub alerts, so other programs can show them.
 - Plain text is never read as Markdown and keeps its encoding: UTF-8, UTF-16 or CP949.
 - HTML in a document is cleaned and its scripts do not run. This also holds for diagrams and SVG images.
+
+### Same as on GitHub
+
+Docs+ reads GitHub Flavored Markdown and adds no syntax of its own. Apart from the exceptions listed at the end of this section, a file looks the same here and there.
+
+- One or two tildes strike text through: `~this~` and `~~this~~`. `\~` writes a plain tilde. If you type a range such as `10~20, 30~40` on the formatted page, it stays as it is and gets the backslash in the file when it needs one.
+- Symbols for bold and italic only count where the standard allows them. In `**bold(er)**text`, GitHub shows the asterisks, and so does Docs+. This often happens in Korean, where a particle follows without a space. Text that you make bold on the formatted page stays bold: where symbols would not work, it is stored as `<strong>`.
+- Codes such as `:tada:` appear as emoji and stay codes in the file.
+- Formulas are `$x$`, `` $`x`$ ``, `$$x$$` or a code block with the language `math`. An amount such as `$5 and $10` is not a formula.
+
+There are a few differences, so that nothing is lost while you edit. Docs+ shows cells that a table row has beyond its header, which GitHub hides, and underlines `<u>`. It shows formulas within italic text, and `\$x\$` is text here but a formula on GitHub. GitHub's own pictures, such as `:octocat:`, stay codes.
 
 ### Tables
 
@@ -133,11 +149,11 @@ The plugin contains packed code, which cannot be read as it is. It comes unchang
 
 | Files | Content | Script |
 | --- | --- | --- |
-| `server/vendor/engines/editor.json`, `math.json`, `diagrams.json` | The editor from `frame/` with ProseMirror, CodeMirror, micromark and highlight.js, then KaTeX and Mermaid | `scripts/pack-editor.mjs` |
+| `server/vendor/engines/editor.json`, `math.json`, `diagrams.json` | The editor from `frame/` with ProseMirror, CodeMirror, micromark, highlight.js and the emoji codes of gemoji, then KaTeX and Mermaid | `scripts/pack-editor.mjs` |
 | The other files in `server/vendor/engines` | The code in `engines/` with @silurus/ooxml, @silurus/ooxml-opendocument, PDF.js, reamkit, @file-viewer/ppt, @file-viewer/renderer-iwork, SheetJS, Tesseract with its Korean and English data, and PDFium | `scripts/pack-engines.mjs` |
 | `server/vendor/rhwp*` | rhwp | `scripts/pack-hwp.mjs` |
 | `client/vendor/libraries.json` | docx-preview and JSZip | `scripts/pack-docx.mjs` |
-| `client/vendor/viewer.json` | The code in `viewer/`, which compares versions and collects notes. It has no code of others | `scripts/pack-viewer.mjs` |
+| `client/vendor/viewer.json` | The code in `viewer/`, which all documents share: the toolbar, the comparison of versions and the notes. It has no code of others | `scripts/pack-viewer.mjs` |
 
 The licences are beside the packed files.
 

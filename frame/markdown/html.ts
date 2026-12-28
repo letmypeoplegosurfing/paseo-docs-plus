@@ -231,11 +231,11 @@ function moreIn(name: string, attrs: Record<string, string>): string {
 }
 
 function cellAttributes(tag: string): Record<string, unknown> {
-  const { colspan = "1", rowspan = "1", align, style, ...others } = attributesOf(tag);
-  const side = style === undefined ? align : /^\s*text-align\s*:\s*(\w+)\s*;?\s*$/i.exec(style)?.[1];
-  const isKnown = side === undefined ? style === undefined : /^(left|center|right)$/i.test(side) && !(align && style);
+  const { colspan = "1", rowspan = "1", align, ...others } = attributesOf(tag);
+  // GitHub ignores styles. The one for the side of the text is kept, others may say more.
+  const isKnown = /^(?:\s*text-align\s*:\s*\w+\s*;?\s*)?$/i.test(others.style ?? "") && /^(?:left|center|right)?$/i.test(align ?? "");
   if (!isKnown || !NUMBER.test(colspan) || !NUMBER.test(rowspan)) throw new Odd();
-  return { colspan: Number(colspan), rowspan: Number(rowspan), align: side?.toLowerCase() ?? null, more: moreIn("td", others) };
+  return { colspan: Number(colspan), rowspan: Number(rowspan), align: align?.toLowerCase() || null, more: moreIn("td", others) };
 }
 
 /** Reads a table whose parts are all closed and known. Everything else throws. */
@@ -281,9 +281,8 @@ export function readTable(tokens: Token[], source: string): HtmlTable {
     const cols: string[] = [];
     while (isNext("col")) {
       const { width, style, ...others } = attributesOf(take("open", "col").source);
-      const own = style === undefined ? width : /^\s*width\s*:\s*([\d.]+(?:%|px))\s*;?\s*$/i.exec(style)?.[1];
-      if (Object.keys(others).length || (style && (width || !own))) throw new Odd();
-      cols.push(own ?? "");
+      if (Object.keys(others).length || (style && (width || !/^\s*width\s*:\s*[\d.]+(?:%|px)\s*;?\s*$/i.test(style)))) throw new Odd();
+      cols.push(style ? ` style="${style}"` : (width ?? ""));
     }
     take("close", "colgroup");
     if (cols.length) attrs.cols = cols;

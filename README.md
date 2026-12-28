@@ -6,7 +6,7 @@
 
 - **See what changed.** Green is new, blue has moved, and a red mark opens the old text. ▲ 3/12 ▼ takes you from change to change.
 - **Point at it.** Select a passage, cells or a slide, write a note, and it goes into the agent's chat box with the place and the quote.
-- **Write on the finished page.** Markdown symbols turn into formatting as you type, with merged table cells, Mermaid, formulas and images. Your agent can edit the same file at the same time.
+- **Write on the finished page.** Markdown symbols turn into formatting as you type, with merged table cells, Mermaid, formulas and images. It follows GitHub's rules, and your agent can edit it at the same time.
 - **Search scans.** Scanned PDF pages become text, read on your own Paseo host.
 - **One viewer for the common formats.** Word, Excel, PowerPoint, PDF, Hangul, OpenDocument, RTF, CSV, Keynote, Pages and Numbers. Your documents are not sent anywhere.
 
@@ -52,7 +52,7 @@ Run `paseo plugin reload paseo-docs-plus` after a change.
 | Scanned PDF pages, on hosts other than macOS | [Tesseract](https://www.npmjs.com/package/tesseract.js-core) with its [Korean](https://www.npmjs.com/package/@tesseract.js-data/kor) and [English](https://www.npmjs.com/package/@tesseract.js-data/eng) data, and [PDFium](https://www.npmjs.com/package/@embedpdf/pdfium) |
 | KEY, PAGES | [@file-viewer/renderer-iwork](https://www.npmjs.com/package/@file-viewer/renderer-iwork) |
 | XLSB, NUMBERS | [SheetJS](https://www.npmjs.com/package/@e965/xlsx) |
-| Markdown | [ProseMirror](https://prosemirror.net) and [micromark](https://github.com/micromark/micromark), with [KaTeX](https://katex.org), [Mermaid](https://mermaid.js.org) and [highlight.js](https://highlightjs.org) |
+| Markdown | [ProseMirror](https://prosemirror.net) and [micromark](https://github.com/micromark/micromark), with [KaTeX](https://katex.org), [Mermaid](https://mermaid.js.org), [highlight.js](https://highlightjs.org) and [gemoji](https://github.com/github/gemoji) |
 | TXT, Markdown source | [CodeMirror](https://codemirror.net) |
 
-The libraries are included in the repository, with their licences beside them in `server/vendor` and `client/vendor`. Run `npm run vendor` after updating them or changing `engines/`, `frame/`, which holds the editor, or `viewer/`, which compares versions and collects notes. `npm test` checks that the editor keeps files intact and that changes are found.
+The libraries are included in the repository, with their licences beside them in `server/vendor` and `client/vendor`. Run `npm run vendor` after updating them or changing `engines/`, `frame/`, which holds the editor, or `viewer/`, which has the toolbar, the comparison of versions and the notes. `npm test` checks that the editor keeps files intact and that changes are found.

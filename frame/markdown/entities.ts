@@ -17,7 +17,7 @@ export const wordsOf = (html: string) => decodeEntities(html.replace(/<[^<>]*>/g
 export const KEPT: Record<string, string[]> = {
   table: ["align", "border", "cellpadding", "cellspacing", "summary", "width"],
   tr: ["valign"],
-  td: ["abbr", "bgcolor", "height", "nowrap", "scope", "valign", "width"],
+  td: ["abbr", "bgcolor", "height", "nowrap", "scope", "style", "valign", "width"],
   img: ["align", "border", "height", "hspace", "vspace", "width"],
 };
 const NAMES = [...new Set(Object.values(KEPT).flat())].join("|");

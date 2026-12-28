@@ -2,7 +2,7 @@ import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { CALLOUTS, schema } from "../markdown/schema";
 import { moveBlocks, deleteBlocks, duplicateBlocks, turnInto } from "./commands";
-import { Menu, type MenuItem, openPopup } from "./dom";
+import { Menu, type MenuItem, openPopup } from "../../viewer/dom";
 import type { Env } from "./env";
 import { emptyTable, insertAtCursor, KINDS } from "./kinds";
 import { CALLOUT_ICONS } from "./node-views";

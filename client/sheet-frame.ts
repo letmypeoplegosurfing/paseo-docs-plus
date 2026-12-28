@@ -30,7 +30,7 @@ function applyZoom(next) {
 }
 function showZoom() {
   if (sheetView) zoom = sheetView.getScale();
-  $("percent").textContent = Math.round(zoom * 100) + "%";
+  bar.showZoom(zoom);
   markChanges();
 }
 function fit() {
@@ -42,21 +42,26 @@ async function goTo(index) {
   await sheetView?.goToSheet(sheets[Math.min(sheets.length - 1, Math.max(0, index))]);
 }
 function resetSearch() {
-  search = { query: "", total: 0 };
+  search = noSearch;
   sheetView?.clearFind();
-  $("count").textContent = "";
+  bar.showMatches("");
 }
+function hasSelection() { return false; }
 async function find(direction) {
-  const query = $("query").value.trim();
+  const query = bar.query.value.trim();
   if (!query || !sheetView) return resetSearch();
-  const started = sheetView;
   if (query !== search.query) {
-    $("count").textContent = "…";
-    search = { query, total: (await sheetView.findText(query)).length };
-  }
-  const match = search.total ? await (direction > 0 ? sheetView.findNext() : sheetView.findPrev()) : null;
-  if (sheetView !== started) return;
-  $("count").textContent = match ? match.matchIndex + 1 + " / " + search.total : "0";
+    const started = { query, total: 0, isCounting: true };
+    search = started;
+    bar.showMatches("…");
+    const { length } = await sheetView.findText(query);
+    if (search !== started) return;
+    search = { query, total: length };
+  } else if (search.isCounting) return;
+  const active = search;
+  const match = !search.total || !direction ? null : await (direction > 0 ? sheetView.findNext() : sheetView.findPrev());
+  if (search !== active) return;
+  bar.showMatches((match ? match.matchIndex + 1 : 0) + "/" + search.total);
   showNumber();
 }
 
@@ -270,7 +275,7 @@ async function showWorkbook(engine, next, isCurrent) {
   $("total").textContent = "/ " + pages.length;
   showNumber();
   showZoom();
-  resetSearch();
+  searchAgain();
   post({ type: "shown" });
   compare();
 }

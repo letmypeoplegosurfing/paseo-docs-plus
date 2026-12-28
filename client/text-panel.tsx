@@ -23,6 +23,7 @@ import {
   watchImagesRpc,
 } from "../shared/text";
 import { viewOptions } from "../shared/view-options";
+import { useAppKeys } from "./app-keys";
 import { draftsSchema, noDrafts, openDrafts, withDraft } from "./drafts";
 import { editorMessages } from "./editor-messages";
 import { messages } from "./messages";
@@ -103,6 +104,7 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
   const loadEngine = useRpc(loadEngineRpc);
 
   const frame = useRef<HtmlFrameHandle>(null);
+  const appKeys = useAppKeys({ tab, workspaceId });
   const session = useRef<TextSession | null>(null);
   const uploads = useRef(new Map<number, string[]>());
   const [isReady, setIsReady] = useState(false);
@@ -223,7 +225,7 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
   };
 
   const receive = (value: unknown) => {
-    if (session.current?.receive(value)) return;
+    if (session.current?.receive(value) || appKeys.receive(value)) return;
     const { data: message } = frameMessage.safeParse(value);
     if (!message) return void answer(value);
     if (message.type === "ready") setIsReady(true);
@@ -251,7 +253,7 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
 
   const cover = [StyleSheet.absoluteFill, { backgroundColor: theme.colors.surface0 }];
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.surface0 }}>
+    <View ref={appKeys.ref} style={{ flex: 1, backgroundColor: theme.colors.surface0 }}>
       <HtmlFrame ref={frame} fill html={html} testID="text-frame" onMessage={receive} />
       {isShown ? null : failure === null ? (
         <View style={cover}>
@@ -269,6 +271,15 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
 
 /** What the marks of changes and the notes say in all documents. */
 const SHARED_LABELS = [
+  "viewOptions",
+  "highlightChanges",
+  "follow",
+  "zoomIn",
+  "zoomOut",
+  "find",
+  "previous",
+  "next",
+  "close",
   "previousChange",
   "nextChange",
   "notCompared",
