@@ -145,7 +145,7 @@ Paseo에도 마크다운 뷰어가 있어 처음 열 때 어느 쪽을 쓸지 �
 
 ## 외부 코드
 
-플러그인에는 그대로 읽을 수 없는 묶음 코드가 들어 있습니다. npm 저장소에서 `package.json`에 적힌 버전을 가져온 것이며, 스크립트에 적힌 몇 군데 치환 외에는 고치지 않았습니다. 원본 코드와 스크립트는 [저장소](https://github.com/letmypeoplegosurfing/paseo-docs-plus)에 있고, `npm run vendor`로 모든 파일을 다시 묶을 수 있습니다.
+플러그인에는 그대로 읽을 수 없는 묶음 코드가 들어 있습니다. npm 저장소에서 `package-lock.json`에 적힌 버전을 가져온 것이며, 스크립트에 적힌 몇 군데 치환 외에는 고치지 않았습니다. 원본 코드와 스크립트는 [저장소](https://github.com/letmypeoplegosurfing/paseo-docs-plus)에 있고, `npm run vendor`로 모든 파일을 다시 묶을 수 있습니다.
 
 | 파일 | 내용 | 스크립트 |
 | --- | --- | --- |
@@ -156,6 +156,21 @@ Paseo에도 마크다운 뷰어가 있어 처음 열 때 어느 쪽을 쓸지 �
 | `client/vendor/viewer.json` | 모든 문서가 함께 쓰는 `viewer/`의 코드. 도구 모음, 버전 비교, 메모를 담당하며 외부 코드는 없습니다 | `scripts/pack-viewer.mjs` |
 
 라이선스는 묶음 파일 옆에 있습니다.
+
+### 묶음 파일 확인하기
+
+```bash
+git clone https://github.com/letmypeoplegosurfing/paseo-docs-plus
+cd paseo-docs-plus
+npm ci --ignore-scripts
+npm run verify
+```
+
+`npm ci`는 `package-lock.json`에 적힌 패키지를 그 버전 그대로 설치하면서 체크섬을 확인합니다. `npm run verify`는 묶음 파일을 모두 다시 만든 다음, 저장소에 있는 파일의 압축을 풀어 바이트 단위로 비교합니다. 다른 부분이 있으면 모두 알려 주며, 파일은 고치지 않습니다.
+
+[SOURCES.md](https://github.com/letmypeoplegosurfing/paseo-docs-plus/blob/main/server/vendor/SOURCES.md)도 함께 검사합니다. 이 문서에는 각 부분의 크기와 SHA-256 체크섬, 원본 패키지와 파일 또는 묶기 전의 코드가 적혀 있습니다. 라이브러리 코드를 고친 곳과 이유도 모두 있습니다. WebAssembly 파일은 전부 패키지에 있는 파일과 같습니다.
+
+패키지 자체가 안전한지, 패키지 안의 WebAssembly를 제작자가 공개된 소스 코드로 만들었는지는 이 방법으로 확인할 수 없습니다.
 
 ## 제한 사항
 

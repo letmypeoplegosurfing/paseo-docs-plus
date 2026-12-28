@@ -19,8 +19,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p frame && tsc --noEmit -p viewer",
     "test": "node scripts/test.mjs",
-    "vendor:viewer": "node scripts/pack-viewer.mjs",
-    "vendor": "node scripts/pack-viewer.mjs && node scripts/pack-hwp.mjs && node scripts/pack-docx.mjs && node scripts/pack-engines.mjs && node scripts/pack-editor.mjs"
+    "vendor": "node scripts/vendor.mjs",
+    "verify": "node scripts/verify.mjs"
   },
   "devDependencies": {
     "@codemirror/commands": "6.11.2",

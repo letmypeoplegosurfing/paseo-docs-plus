@@ -56,3 +56,14 @@ Run `paseo plugin reload paseo-docs-plus` after a change.
 | TXT, Markdown source | [CodeMirror](https://codemirror.net) |
 
 The libraries are included in the repository, with their licences beside them in `server/vendor` and `client/vendor`. Run `npm run vendor` after updating them or changing `engines/`, `frame/`, which holds the editor, or `viewer/`, which has the toolbar, the comparison of versions and the notes. `npm test` checks that the editor keeps files intact and that changes are found.
+
+### Check the packed files
+
+The libraries are compressed and cannot be read as they are. You can check that they come from the npm packages:
+
+```bash
+npm ci --ignore-scripts
+npm run verify
+```
+
+This builds all packed files again and compares them with those in the repository, without changing any. [SOURCES.md](server/vendor/SOURCES.md) lists each part with its package, version and SHA-256 checksum, and every change to the code of a library. It does not show whether the packages themselves are safe, or that their authors built the WebAssembly in them from the published source code.

@@ -145,7 +145,7 @@ Versions of a document are compared in the tab. They are gone when it closes.
 
 ## Code of others
 
-The plugin contains packed code, which cannot be read as it is. It comes unchanged from the npm registry, in the versions that `package.json` names, apart from the few replacements that the scripts list. The source and the scripts are in the [repository](https://github.com/letmypeoplegosurfing/paseo-docs-plus). `npm run vendor` packs all files again.
+The plugin contains packed code, which cannot be read as it is. It comes unchanged from the npm registry, in the versions that `package-lock.json` names, apart from the few replacements that the scripts list. The source and the scripts are in the [repository](https://github.com/letmypeoplegosurfing/paseo-docs-plus). `npm run vendor` packs all files again.
 
 | Files | Content | Script |
 | --- | --- | --- |
@@ -156,6 +156,21 @@ The plugin contains packed code, which cannot be read as it is. It comes unchang
 | `client/vendor/viewer.json` | The code in `viewer/`, which all documents share: the toolbar, the comparison of versions and the notes. It has no code of others | `scripts/pack-viewer.mjs` |
 
 The licences are beside the packed files.
+
+### Check the packed files
+
+```bash
+git clone https://github.com/letmypeoplegosurfing/paseo-docs-plus
+cd paseo-docs-plus
+npm ci --ignore-scripts
+npm run verify
+```
+
+`npm ci` installs exactly the packages in `package-lock.json` and compares each one with its checksum there. `npm run verify` builds all packed files again, unpacks those in the repository and compares the two byte by byte. It names every difference and changes no file.
+
+[SOURCES.md](https://github.com/letmypeoplegosurfing/paseo-docs-plus/blob/main/server/vendor/SOURCES.md) is part of this check. It lists for each part the size, the SHA-256 checksum and the package and file it comes from, or what it was bundled from. It also lists every change to the code of a library with the reason. All WebAssembly files are unchanged copies from the packages.
+
+The check does not show whether the packages themselves are safe, or that their authors built the WebAssembly in them from the published source code.
 
 ## Limits
 
