@@ -6,7 +6,8 @@ export const page = `
 :root {
   --zoom: 1;
   --text-size: 1rem;
-  --line-height: 1.5;
+  --line-height: 1.6;
+  --text-weight: 350;
   --change-current: rgba(20, 30, 40, 0.16);
   --heading-line: 1.3;
   --heading-weight: 600;
@@ -86,7 +87,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* The page */
 .page { min-height: 100%; display: flex; flex-direction: column; }
-.document { outline: none; font: var(--text-size)/var(--line-height) var(--sans); white-space: pre-wrap; word-break: break-word;
+.document { outline: none; font: var(--text-weight) var(--text-size)/var(--line-height) var(--sans); white-space: pre-wrap; word-break: break-word;
   overflow-wrap: anywhere; font-variant-ligatures: none; font-feature-settings: "liga" 0; caret-color: var(--ink);
   -webkit-font-smoothing: auto; }
 .page > .document { flex: 1 0 auto; box-sizing: border-box; width: 100%; max-width: calc(var(--page-width) + 2 * var(--side)); margin: 0 auto;
@@ -124,13 +125,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .document li { margin: 0; padding: 0; }
 .document li.task { display: flex; margin-left: calc(-1 * var(--bullet-indent)); }
 .document ol > li.task { margin-left: calc(-1 * var(--number-indent)); }
-.task-box { flex: none; width: var(--bullet-indent); padding-top: calc(var(--block-y) + var(--between)); height: 1.5em; display: flex; align-items: center;
+.task-box { flex: none; width: var(--bullet-indent); padding-top: calc(var(--block-y) + var(--between)); height: calc(1em * var(--line-height)); display: flex; align-items: center;
   box-sizing: content-box; user-select: none; }
 .task-box input { width: 1em; height: 1em; margin: 0 0 0 0.125em; accent-color: var(--accent); cursor: pointer; }
 .task-text { flex: 1; min-width: 0; }
 .task.checked > .task-text > p:first-child { text-decoration: line-through; opacity: 0.375; }
 .toggle { display: flex; }
-.toggle-button { flex: none; width: 1.5em; height: 1.5em; margin-top: calc(var(--block-y) + var(--between)); border-radius: 4px; user-select: none; }
+.toggle-button { flex: none; width: 1.5em; height: calc(1em * var(--line-height)); margin-top: calc(var(--block-y) + var(--between)); border-radius: 4px; user-select: none; }
 .toggle-button:hover { background: var(--hover); }
 .toggle-button::before { content: ""; display: block; width: 0; height: 0; margin: auto; border: 0.3em solid transparent; border-left: 0.5em solid currentColor;
   border-right: 0; transition: transform 0.15s; }
@@ -145,7 +146,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .callout[data-kind="IMPORTANT"] { --callout: rgba(144, 101, 176, 0.13); }
 .callout[data-kind="WARNING"] { --callout: rgba(203, 145, 47, 0.15); }
 .callout[data-kind="CAUTION"] { --callout: rgba(212, 76, 71, 0.12); }
-.callout-icon { flex: none; align-self: flex-start; width: 1.5rem; height: 1.5rem; border-radius: 4px; font-size: 1.125rem; line-height: 1.5rem; margin-top: 0.1rem; user-select: none; }
+.callout-icon { flex: none; align-self: flex-start; width: 1.5rem; height: 1.5rem; border-radius: 4px; font-size: 1.125rem; line-height: 1.5rem; margin-top: 0.15rem; user-select: none; }
 .callout-icon:hover { background: var(--hover); }
 .callout-body { flex: 1; min-width: 0; margin-left: 0.5rem; }
 .document hr { border: 0; height: 1px; background: var(--rule); margin: 0.375rem 0; padding: 0.4rem 0; background-clip: content-box; }
@@ -298,7 +299,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .small-text .cm-editor { --text-size: 0.875rem; }
 .full-width .page > .cm-editor { max-width: none; }
 .cm-editor.cm-focused { outline: none !important; }
-.cm-editor .cm-scroller { font-family: var(--mono); line-height: var(--line-height); overflow: visible; }
+.cm-editor .cm-scroller { font-family: var(--mono); font-weight: var(--text-weight); line-height: var(--line-height); overflow: visible; }
 .cm-editor .cm-content { padding: 1.5rem var(--side) 30vh; caret-color: var(--ink); }
 .cm-editor .cm-line { padding: 0 var(--block-x); }
 .cm-editor .cm-cursor { border-left-color: var(--ink) !important; }
