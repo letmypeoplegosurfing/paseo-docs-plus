@@ -8,7 +8,7 @@ Docs+는 문서, 발표 자료, 시트를 파일 탭에서 열고, 마크다운�
 | | PAGES | 간이 미리보기: 글, 표, 차트, 그림을 긴 한 쪽에 표시. 파일에 첫 쪽 그림이 있으면 맨 앞에 표시 |
 | 발표 자료 | PPTX, PPTM, PPSX, PPSM, POTX, POTM, PPT, PPS, POT, ODP, OTP | 슬라이드 |
 | | KEY | 간이 미리보기: 글, 표, 차트, 그림을 제자리에 표시. 배경과 도형은 제외 |
-| 시트 | XLSX, XLSM, XLTX, XLTM, XLS, XLT, ODS, OTS, CSV, TSV | 서식, 병합된 셀, 차트, 틀 고정을 포함한 시트 |
+| 시트 | XLSX, XLSM, XLTX, XLTM, XLS, XLT, ODS, OTS, CSV, TSV, TAB | 서식, 병합된 셀, 차트, 틀 고정을 포함한 시트 |
 | | XLSB, NUMBERS | 간이 미리보기: 값, 숫자 서식, 병합된 셀을 표시. 색과 글꼴은 제외 |
 | Google | GDOC, GSHEET, GSLIDES | 브라우저에서 문서를 여는 버튼 |
 | 텍스트 | MD, MARKDOWN, MDOWN, MKD | 서식이 적용된 화면에서 바로 편집 |

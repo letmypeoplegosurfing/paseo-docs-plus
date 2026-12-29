@@ -1,4 +1,13 @@
-Your agent saves a report, and you see which words it changed. Docs+ opens office files, PDFs and Hangul documents in Paseo tabs, and lets you write Markdown on the finished page.
+Write Markdown that renders in real time, and see which words your agent changed in a report. Docs+ is a WYSIWYG Markdown editor and a viewer for Word, Excel, PowerPoint, PDF and Hangul files, in Paseo tabs.
+
+## Markdown, rendered as you type
+
+- There is no separate preview pane. Headings, lists, tables, code, Mermaid diagrams and formulas appear finished on the page you write on.
+- Markdown symbols turn into formatting as you type. **/** inserts tables, to-dos, toggles, callouts and more, and blocks move by dragging.
+- Merge table cells, paste images, and switch to the Markdown source with **</>**.
+- What you write is saved on its own, shortly after you stop typing.
+- Write in a file while your agent edits it. Both changes are kept, and if you changed the same lines, you choose.
+- Markdown is shown by GitHub's rules. Opening it never changes it, and only the blocks that you edit are written again.
 
 ## See what your agent changed
 
@@ -10,26 +19,26 @@ Your agent saves a report, and you see which words it changed. Docs+ opens offic
 
 Select a paragraph, some cells or a slide and write a note. Docs+ puts your notes into the agent's chat box, with the file, the exact place and the quote. You check the message and send it.
 
-## Write on the finished page
-
-- Markdown symbols turn into formatting as you type. **/** inserts tables, to-dos, toggles, callouts and more, and blocks move by dragging.
-- Merge table cells, draw Mermaid diagrams, write formulas and paste images.
-- Write in a file while your agent edits it. Both changes are kept, and if you changed the same lines, you choose.
-- Markdown is shown by GitHub's rules. Opening it never changes it, and only the blocks that you edit are written again.
-
 ## Search scans, too
 
 Scanned PDF pages become text that you can search, select and copy. They are read on your own Paseo host.
 
 ## What it opens
 
-| | |
-| --- | --- |
-| Documents | Word, Hangul (HWP, HWPX), PDF, OpenDocument, RTF, Pages |
-| Presentations | PowerPoint, OpenDocument, Keynote |
-| Sheets | Excel, CSV, OpenDocument, Numbers |
-| Text you can edit | Markdown, TXT |
-| Google Docs, Sheets, Slides | Link files open their page in a browser |
+| | File extensions | What you can do |
+| --- | --- | --- |
+| Markdown | MD, MARKDOWN, MDOWN, MKD | Edit with real-time rendering |
+| Plain text | TXT, TEXT | Edit |
+| Word | DOCX, DOCM, DOTX, DOTM, DOC, DOT | View pages |
+| Hangul | HWP, HWPX | View pages |
+| PDF | PDF | View pages, search scans |
+| Excel | XLSX, XLSM, XLTX, XLTM, XLS, XLT, XLSB | View sheets |
+| Data tables | CSV, TSV, TAB | View as a sheet |
+| PowerPoint | PPTX, PPTM, PPSX, PPSM, POTX, POTM, PPT, PPS, POT | View slides |
+| OpenDocument | ODT, OTT, ODS, OTS, ODP, OTP | View pages, sheets and slides |
+| Rich text | RTF | View pages |
+| Apple Pages, Numbers, Keynote | PAGES, NUMBERS, KEY | Simplified preview |
+| Google Docs, Sheets, Slides | GDOC, GSHEET, GSLIDES | Open the linked page in a browser |
 
 ## Good to know
 

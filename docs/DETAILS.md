@@ -8,7 +8,7 @@ Docs+ opens documents, presentations and sheets in file tabs, and edits Markdown
 | | PAGES | Simplified: the text, tables, charts and pictures on one long page, after the picture of the first page if the file has one |
 | Presentations | PPTX, PPTM, PPSX, PPSM, POTX, POTM, PPT, PPS, POT, ODP, OTP | Slides |
 | | KEY | Simplified: text, tables, charts and pictures in their places, without backgrounds and shapes |
-| Sheets | XLSX, XLSM, XLTX, XLTM, XLS, XLT, ODS, OTS, CSV, TSV | Sheets with formats, merged cells, charts and frozen panes |
+| Sheets | XLSX, XLSM, XLTX, XLTM, XLS, XLT, ODS, OTS, CSV, TSV, TAB | Sheets with formats, merged cells, charts and frozen panes |
 | | XLSB, NUMBERS | Simplified: values, number formats and merged cells, without colors and fonts |
 | Google | GDOC, GSHEET, GSLIDES | A button that opens the page in a browser |
 | Text | MD, MARKDOWN, MDOWN, MKD | An editor that shows the formatted page |

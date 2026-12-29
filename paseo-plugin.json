@@ -1,7 +1,7 @@
 {
   "id": "paseo-docs-plus",
   "name": "Docs+",
-  "description": "See which words your agent changed in Word, Excel, PowerPoint, PDF and Hangul files, and write Markdown on the finished page.",
+  "description": "Markdown (MD) editor with real-time rendering (WYSIWYG live preview), and a document viewer that marks what your agent changed in Word (DOCX, DOC), Excel (XLSX, XLS, CSV), PowerPoint (PPTX, PPT), PDF, Hangul (HWP, HWPX), OpenDocument (ODT, ODS, ODP) and RTF files.",
   "icon": "assets/icon.png",
   "media": [
     "assets/changes.png",
@@ -13,7 +13,7 @@
   "translations": {
     "ko": {
       "name": "Docs+",
-      "description": "워드, 엑셀, PPT, PDF, 한글 문서에서 에이전트가 고친 단어를 바로 보여 주고, 마크다운은 완성된 화면에서 편집합니다."
+      "description": "쓰는 즉시 실시간으로 렌더링되는 마크다운(MD) 편집기(에디터)이자, 워드(DOCX, DOC), 엑셀(XLSX, XLS, CSV), 파워포인트(PPTX, PPT), PDF, 한글(HWP, HWPX), OpenDocument(ODT, ODS, ODP), RTF 파일의 미리보기에 에이전트가 고친 곳을 표시하는 문서 뷰어입니다."
     }
   },
   "requirements": {
