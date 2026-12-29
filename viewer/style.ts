@@ -28,9 +28,11 @@ const CSS_TEXT = `
 #bar { display: flex; align-items: center; gap: 4px; padding: 4px 8px; white-space: nowrap; }
 #bar button, #find button { min-width: 26px; height: 24px; padding: 0 6px; border-radius: 5px; }
 #bar button:hover, #find button:hover { background: var(--surface2); }
-#bar svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.icon { display: block; flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#bar .add-note .icon { display: none; }
 #bar .space { flex: 1; }
 #bar #changes, #bar #notes { flex: none; }
+#bar #notes { display: flex; }
 #find { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; }
 #find[hidden] { display: none; }
 #find .group { display: flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; }
@@ -41,8 +43,8 @@ const CSS_TEXT = `
 @media (max-width: 640px), (pointer: coarse) {
   #percent { display: none; }
   #bar { gap: 0; }
-  #bar .add-note { font-size: 0; }
-  #bar .add-note::before { content: "✎"; font-size: 15px; }
+  #bar .add-note .icon { display: block; }
+  #bar .add-note span { display: none; }
 }
 
 /* Menus */

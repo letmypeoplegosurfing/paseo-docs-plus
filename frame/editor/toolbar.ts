@@ -9,6 +9,7 @@ import { blockItems } from "./block-menu";
 import { BlockSelection } from "./block-selection";
 import { copyText } from "./node-views";
 import { h, isMac, isTouch, openMenu, openPopup } from "../../viewer/dom";
+import { icon, type IconName } from "../../viewer/icons";
 import type { Env } from "./env";
 import { currentKind, kindItems } from "./kinds";
 import { cellPlace, tableItems } from "./table";
@@ -132,8 +133,8 @@ export function toggleMath(view: EditorView): void {
 }
 
 function formatButtons(view: EditorView, env: Env): HTMLButtonElement[] {
-  const mark = (type: MarkType, icon: string, name: string, hint: string, style = "") => {
-    const button = h("button", { tabindex: -1, title: `${env.t(name)} ${hint}`, "aria-label": env.t(name), style }, icon);
+  const mark = (type: MarkType, name: IconName, hint: string) => {
+    const button = h("button", { tabindex: -1, title: `${env.t(name)} ${hint}`, "aria-label": env.t(name) }, icon(name));
     button.addEventListener("click", () => {
       toggleMark(type)(view.state, view.dispatch);
       view.focus();
@@ -141,23 +142,23 @@ function formatButtons(view: EditorView, env: Env): HTMLButtonElement[] {
     button.dataset.mark = type.name;
     return button;
   };
-  const link = h("button", { tabindex: -1, title: env.t("link"), "aria-label": env.t("link") }, "🔗︎");
+  const link = h("button", { tabindex: -1, title: env.t("link"), "aria-label": env.t("link") }, icon("link"));
   link.dataset.mark = "link";
   link.addEventListener("click", () => editLink(view, env));
-  const math = h("button", { tabindex: -1, title: env.t("formula"), "aria-label": env.t("formula") }, "√x");
+  const math = h("button", { tabindex: -1, title: env.t("formula"), "aria-label": env.t("formula") }, icon("formula"));
   math.addEventListener("click", () => toggleMath(view));
   return [
-    mark(marks.strong, "B", "bold", `${MOD}B`, "font-weight: 700"),
-    mark(marks.em, "i", "italic", `${MOD}I`, "font-style: italic; font-family: serif"),
-    mark(marks.strike, "S", "strike", `${MOD}${SHIFT}S`, "text-decoration: line-through"),
-    mark(marks.code, "‹›", "code", `${MOD}E`),
+    mark(marks.strong, "bold", `${MOD}B`),
+    mark(marks.em, "italic", `${MOD}I`),
+    mark(marks.strike, "strike", `${MOD}${SHIFT}S`),
+    mark(marks.code, "code", `${MOD}E`),
     link,
     math,
   ];
 }
 
 function noteButton(env: Env, addNote: () => void): HTMLButtonElement {
-  return h("button", { "data-id": "addNote", tabindex: -1, title: env.t("addNoteHint"), "aria-label": env.t("addNoteHint"), onclick: addNote }, "✎");
+  return h("button", { "data-id": "addNote", tabindex: -1, title: env.t("addNoteHint"), "aria-label": env.t("addNoteHint"), onclick: addNote }, icon("pencil"));
 }
 
 function showState(element: HTMLElement, state: EditorState): void {
@@ -179,7 +180,8 @@ export function selectionToolbar(env: Env, copy: () => void, addNote: () => void
   let isPressed = false;
   return new Plugin({
     view(view) {
-      const kind = h("button", { class: "toolbar-kind", tabindex: -1 });
+      const kindName = new Text();
+      const kind = h("button", { class: "toolbar-kind", tabindex: -1 }, kindName, icon("chevron"));
       kind.addEventListener("click", () => {
         const items = kindItems(env, (command) => {
           command(view.state, view.dispatch, view);
@@ -187,11 +189,11 @@ export function selectionToolbar(env: Env, copy: () => void, addNote: () => void
         }, currentKind(view.state));
         openMenu(items, kind.getBoundingClientRect());
       });
-      const more = h("button", { tabindex: -1, title: env.t("more"), "aria-label": env.t("more") }, "⋯");
+      const more = h("button", { tabindex: -1, title: env.t("more"), "aria-label": env.t("more") }, icon("more"));
       more.addEventListener("click", () => {
         openMenu(blockItems(view, env, copy), more.getBoundingClientRect());
       });
-      const cells = h("button", { tabindex: -1, title: env.t("table"), "aria-label": env.t("table") }, "▦");
+      const cells = h("button", { tabindex: -1, title: env.t("table"), "aria-label": env.t("table") }, icon("table"));
       const forCells = ["mergeCells", "splitCell"].map((id) => {
         const button = h("button", { class: "toolbar-text", tabindex: -1, "data-id": id }, env.t(id));
         button.addEventListener("click", () => cellItems().find((item) => item.id === id)?.run?.());
@@ -219,7 +221,7 @@ export function selectionToolbar(env: Env, copy: () => void, addNote: () => void
         cells.hidden = !isCells;
         const ids = isCells ? cellItems().map(({ id }) => id) : [];
         for (const button of forCells) button.hidden = !ids.includes(button.dataset.id ?? "");
-        kind.textContent = `${env.t(`kind_${currentKind(view.state) ?? "text"}`)} ▾`;
+        kindName.data = env.t(`kind_${currentKind(view.state) ?? "text"}`);
         showState(element, view.state);
         const [start, end] = isCells ? edgesOf(view) : [view.coordsAtPos(selection.from), view.coordsAtPos(selection.to, -1)];
         const left = isCells || Math.abs(start.top - end.top) < 4 ? (start.left + end.left) / 2 : start.left + element.offsetWidth / 2;
@@ -323,12 +325,12 @@ export function linkCard(view: EditorView, env: Env): () => void {
 
 /** The bar above the keyboard of a phone. */
 export function touchBar(view: EditorView, env: Env, actions: { slash(): void; copy(): void; indent(): void; outdent(): void; undo(): void; redo(): void; selectBlock(): void; addNote(): void }): HTMLElement {
-  const button = (icon: string, name: string, run: () => void) => {
-    const element = h("button", { tabindex: -1, "aria-label": env.t(name), title: env.t(name), "data-id": name }, icon);
+  const button = (shape: IconName, name: string, run: () => void) => {
+    const element = h("button", { tabindex: -1, "aria-label": env.t(name), title: env.t(name), "data-id": name }, icon(shape));
     element.addEventListener("click", run);
     return element;
   };
-  const block = button("⋮⋮", "blockActions", () => {
+  const block = button("grip", "blockActions", () => {
     const cell = cellPlace(view.state);
     if (!(view.state.selection instanceof BlockSelection)) actions.selectBlock();
     openMenu(blockItems(view, env, actions.copy, cell), block.getBoundingClientRect());
@@ -336,14 +338,14 @@ export function touchBar(view: EditorView, env: Env, actions: { slash(): void; c
   const element = h(
     "div",
     { class: "touch-bar", role: "toolbar" },
-    button("+", "addBlock", actions.slash),
+    button("plus", "addBlock", actions.slash),
     block,
-    button("⇥", "indent", actions.indent),
-    button("⇤", "outdent", actions.outdent),
+    button("indent", "indent", actions.indent),
+    button("outdent", "outdent", actions.outdent),
     ...formatButtons(view, env),
     noteButton(env, actions.addNote),
-    button("↶", "undo", actions.undo),
-    button("↷", "redo", actions.redo),
+    button("undo", "undo", actions.undo),
+    button("redo", "redo", actions.redo),
   );
   // The keyboard stays open.
   element.addEventListener("pointerdown", (event) => event.preventDefault());

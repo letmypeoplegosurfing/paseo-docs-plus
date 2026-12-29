@@ -1,4 +1,5 @@
 import { h, isMod, type MenuItem, openMenu } from "./dom";
+import { icon } from "./icons";
 import { letterOf } from "./keys";
 import { addStyle } from "./style";
 
@@ -43,8 +44,8 @@ export function actionOf({ key, code, shiftKey, altKey }: Pick<KeyboardEvent, "k
 /** The bar above every document and the one for the search below it. */
 export function createBar({ t, start, tools = [], zoom, menu, find, replace, tabIndex }: BarOptions) {
   addStyle();
-  const button = (id: string, label: string, icon: string | Node, run: (event: MouseEvent) => void) =>
-    h("button", { id, type: "button", tabindex: tabIndex, title: label, "aria-label": label, onclick: run }, icon);
+  const button = (id: string, label: string, face: string | Node, run: (event: MouseEvent) => void) =>
+    h("button", { id, type: "button", tabindex: tabIndex, title: label, "aria-label": label, onclick: run }, face);
   const changes = h("span", { id: "changes" });
   const notes = h("span", { id: "notes" });
   const percent = h("button", { id: "percent", type: "button", tabindex: tabIndex, title: zoom.resetLabel, onclick: () => zoom.reset() }, "100%");
@@ -67,12 +68,12 @@ export function createBar({ t, start, tools = [], zoom, menu, find, replace, tab
     changes,
     h("span", { class: "space" }),
     notes,
-    button("findOpen", replace?.label ?? t("find"), searchIcon(), () => openFind()),
+    button("findOpen", replace?.label ?? t("find"), icon("search"), () => openFind()),
     ...tools,
     button("zoomOut", t("zoomOut"), "−", () => zoom.step(-1)),
     percent,
     button("zoomIn", t("zoomIn"), "+", () => zoom.step(1)),
-    button("viewOptions", t("viewOptions"), "⋯", openOptions),
+    button("viewOptions", t("viewOptions"), icon("more"), openOptions),
   );
   const findBar = h(
     "div",
@@ -139,9 +140,4 @@ export function createBar({ t, start, tools = [], zoom, menu, find, replace, tab
       event.stopPropagation();
     },
   };
-}
-
-function searchIcon(): Element {
-  const shape = '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>';
-  return new DOMParser().parseFromString(shape, "text/html").body.firstElementChild as Element;
 }

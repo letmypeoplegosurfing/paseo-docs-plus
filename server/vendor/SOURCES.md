@@ -46,16 +46,16 @@ No other entry contains a WebAssembly file, neither as bytes nor as base64. Libr
 
 ### `client/vendor/viewer.json`
 
-A JSON object with the text of the entry. 41,282 bytes, SHA-256 of the file `bc5ba88748d60e42eac46bd524383f9da2ea6dbbfc6cafefdbcfdb666ce42230`.
+A JSON object with the text of the entry. 42,749 bytes, SHA-256 of the file `46b4dd6687336b8211e55218036fb4367c11fcb21b0d7d3b71b1e3f411a0a4ff`.
 
 | Entry | Bytes | SHA-256 of the unpacked bytes | Origin |
 | --- | --- | --- | --- |
-| `script` | 40,473 | `44fba85b63579efc2fc0923d0e8be03b4c861811a3e91fcc46c568d15825d5df` | Bundle, see below |
+| `script` | 41,892 | `47fff674898735bc347c771b2dfeeb27c397b2add0da3b6dd2f077116ccd02c7` | Bundle, see below |
 
 **`script`** is bundled from `viewer/index.ts`.
 
 - Other options: globalName viewer, charset utf8
-- Our files: `viewer/align.ts`, `viewer/bar.ts`, `viewer/change-list.ts`, `viewer/compare-sheets.ts`, `viewer/compare.ts`, `viewer/comparer.ts`, `viewer/dom.ts`, `viewer/index.ts`, `viewer/keys.ts`, `viewer/notes.ts`, `viewer/popup.ts`, `viewer/style.ts`
+- Our files: `viewer/align.ts`, `viewer/bar.ts`, `viewer/change-list.ts`, `viewer/compare-sheets.ts`, `viewer/compare.ts`, `viewer/comparer.ts`, `viewer/dom.ts`, `viewer/icons.ts`, `viewer/index.ts`, `viewer/keys.ts`, `viewer/notes.ts`, `viewer/popup.ts`, `viewer/style.ts`
 - Packages: none
 - Changes to the code: none
 
@@ -275,15 +275,15 @@ A JSON object. Its values are the entries, packed with Brotli and written as bas
 
 ### `server/vendor/engines/editor.json`
 
-A JSON object. Its values are the entries, packed with gzip and written as base64. 617,348 bytes, SHA-256 of the file `39565045e087e1ab08db13ce8f2bce693ba72477fce4a33ec56da504d5c514c7`.
+A JSON object. Its values are the entries, packed with gzip and written as base64. 619,928 bytes, SHA-256 of the file `49add950afc28a440d2082ee29f8c241c58eae218385932fa51aebcb15fffeb1`.
 
 | Entry | Bytes | SHA-256 of the unpacked bytes | Origin |
 | --- | --- | --- | --- |
-| `engine.js` | 1,382,429 | `3c697c34f0cd6ddb543cb7e64a37b3763c16df3c651a2b7498c10c7e84e834dc` | Bundle, see below |
+| `engine.js` | 1,386,841 | `88d30debb0073e594f9fc9444b416dd754f918f97674e590af8635596982336f` | Bundle, see below |
 
 **`engine.js`** is bundled from `frame/main.ts`.
 
-- Our files: `frame/changes.ts`, `frame/editor/block-menu.ts`, `frame/editor/block-selection.ts`, `frame/editor/blocks.ts`, `frame/editor/clipboard.ts`, `frame/editor/commands.ts`, `frame/editor/emoji.ts`, `frame/editor/find.ts`, `frame/editor/grid.ts`, `frame/editor/handles.ts`, `frame/editor/highlight.ts`, `frame/editor/input.ts`, `frame/editor/kinds.ts`, `frame/editor/node-views.ts`, `frame/editor/sanitize.ts`, `frame/editor/search-words.ts`, `frame/editor/slash.ts`, `frame/editor/table.ts`, `frame/editor/toolbar.ts`, `frame/editor/visual.ts`, `frame/host.ts`, `frame/main.ts`, `frame/markdown/align.ts`, `frame/markdown/compare.ts`, `frame/markdown/entities.ts`, `frame/markdown/html.ts`, `frame/markdown/lines.ts`, `frame/markdown/links.ts`, `frame/markdown/merge.ts`, `frame/markdown/parse.ts`, `frame/markdown/schema.ts`, `frame/markdown/serialize.ts`, `frame/markdown/syntax.ts`, `frame/plain.ts`, `frame/review.ts`, `frame/rich.ts`, `frame/style.ts`, `frame/sync.ts`, `frame/text-file.ts`, `viewer/align.ts`, `viewer/bar.ts`, `viewer/change-list.ts`, `viewer/compare.ts`, `viewer/comparer.ts`, `viewer/dom.ts`, `viewer/keys.ts`, `viewer/notes.ts`, `viewer/popup.ts`, `viewer/style.ts`
+- Our files: `frame/changes.ts`, `frame/editor/block-menu.ts`, `frame/editor/block-selection.ts`, `frame/editor/blocks.ts`, `frame/editor/clipboard.ts`, `frame/editor/commands.ts`, `frame/editor/diagram-theme.ts`, `frame/editor/emoji.ts`, `frame/editor/find.ts`, `frame/editor/grid.ts`, `frame/editor/handles.ts`, `frame/editor/highlight.ts`, `frame/editor/input.ts`, `frame/editor/kinds.ts`, `frame/editor/node-views.ts`, `frame/editor/sanitize.ts`, `frame/editor/search-words.ts`, `frame/editor/slash.ts`, `frame/editor/table.ts`, `frame/editor/toolbar.ts`, `frame/editor/visual.ts`, `frame/host.ts`, `frame/main.ts`, `frame/markdown/align.ts`, `frame/markdown/compare.ts`, `frame/markdown/entities.ts`, `frame/markdown/html.ts`, `frame/markdown/lines.ts`, `frame/markdown/links.ts`, `frame/markdown/merge.ts`, `frame/markdown/parse.ts`, `frame/markdown/schema.ts`, `frame/markdown/serialize.ts`, `frame/markdown/syntax.ts`, `frame/plain.ts`, `frame/review.ts`, `frame/rich.ts`, `frame/style.ts`, `frame/sync.ts`, `frame/text-file.ts`, `viewer/align.ts`, `viewer/bar.ts`, `viewer/change-list.ts`, `viewer/compare.ts`, `viewer/comparer.ts`, `viewer/dom.ts`, `viewer/icons.ts`, `viewer/keys.ts`, `viewer/notes.ts`, `viewer/popup.ts`, `viewer/style.ts`
 - Packages: @codemirror/autocomplete 6.20.4, @codemirror/commands 6.11.2, @codemirror/lang-css 6.3.1, @codemirror/lang-html 6.4.12, @codemirror/lang-javascript 6.2.5, @codemirror/lang-markdown 6.5.3, @codemirror/language 6.13.1, @codemirror/search 6.7.3, @codemirror/state 6.7.6, @codemirror/view 6.44.5, @lezer/common 1.5.7, @lezer/css 1.3.9, @lezer/highlight 1.2.5, @lezer/html 1.3.14, @lezer/javascript 1.5.8, @lezer/lr 1.4.14, @lezer/markdown 1.8.3, @marijn/find-cluster-break 1.0.4, ccount 2.0.1, crelt 1.0.7, decode-named-character-reference 1.3.0, escape-string-regexp 5.0.0, fault 2.0.1, format 0.2.2, gemoji 8.1.0, highlight.js 11.13.0, mdast-util-find-and-replace 3.0.5, mdast-util-from-markdown 2.1.0, mdast-util-frontmatter 2.0.1, mdast-util-gfm 3.1.0, mdast-util-gfm-autolink-literal 2.1.2, mdast-util-gfm-footnote 2.1.0, mdast-util-gfm-strikethrough 2.0.1, mdast-util-gfm-table 2.0.1, mdast-util-gfm-task-list-item 2.0.1, mdast-util-math 3.0.0, mdast-util-to-string 4.0.0, micromark 4.0.3, micromark-core-commonmark 2.0.4, micromark-extension-frontmatter 2.0.0, micromark-extension-gfm 3.0.0, micromark-extension-gfm-autolink-literal 2.1.0, micromark-extension-gfm-footnote 2.1.0, micromark-extension-gfm-strikethrough 2.1.0, micromark-extension-gfm-table 2.1.2, micromark-extension-gfm-task-list-item 2.1.0, micromark-extension-math 3.1.0, micromark-factory-destination 2.0.1, micromark-factory-label 2.0.1, micromark-factory-space 2.1.0, micromark-factory-title 2.0.1, micromark-factory-whitespace 2.0.1, micromark-util-character 2.1.1, micromark-util-chunked 2.0.1, micromark-util-classify-character 2.0.1, micromark-util-combine-extensions 2.0.1, micromark-util-decode-numeric-character-reference 2.0.2, micromark-util-decode-string 2.0.1, micromark-util-edit-map 1.0.0, micromark-util-html-tag-name 2.0.1, micromark-util-normalize-identifier 2.0.1, micromark-util-resolve-all 2.0.1, micromark-util-subtokenize 2.1.0, node-diff3 4.0.0, orderedmap 2.1.1, prosemirror-commands 1.7.3, prosemirror-gapcursor 1.4.1, prosemirror-history 1.5.3, prosemirror-keymap 1.2.3, prosemirror-model 1.26.0, prosemirror-state 1.4.4, prosemirror-tables 1.8.5, prosemirror-transform 1.13.1, prosemirror-view 1.45.0, rope-sequence 1.3.4, style-mod 4.1.5, unist-util-is 6.0.1, unist-util-stringify-position 4.0.0, unist-util-visit-parents 6.1.0, w3c-keyname 2.2.8
 - Changes to the code: none
 

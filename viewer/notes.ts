@@ -1,3 +1,4 @@
+import { icon } from "./icons";
 import { addStyle, button, element } from "./style";
 
 /** Where an agent finds something in a document. */
@@ -87,6 +88,8 @@ export function createNotes({ bar, holder, labels, targetOf, placeOf, mark, add,
   // Pressing it must not remove the selection.
   near.onpointerdown = (event) => event.preventDefault();
   const always = button("add-note", labels.addNoteHint, labels.addNote, () => (form ? close() : open()));
+  // Phones have room for the icon only.
+  always.replaceChildren(icon("pencil"), element("span", "", labels.addNote));
   always.onpointerdown = (event) => event.preventDefault();
   bar.append(always);
   document.body.append(near);

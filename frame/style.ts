@@ -163,6 +163,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .diagram-room { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
 .diagram, .diagram-room, .enlarged { font: 16px/1.5 var(--sans); letter-spacing: normal; }
 .diagram svg { display: block; margin: 0 auto; height: auto; }
+.in-page-colors .cluster > rect { rx: 12px; ry: 12px; }
+.in-page-colors .node > rect:not([rx]), .in-page-colors .actor, .in-page-colors .note { rx: 8px; ry: 8px; }
+.in-page-colors .edgeLabel > rect { stroke: none; }
+/* Mermaid multiplies the bands of a Sankey diagram with the page, which hides them on a dark one. */
+:root[data-scheme="dark"] .in-page-colors .link { mix-blend-mode: normal !important; }
 .diagram .problem { padding: 0; background: none; text-align: left; }
 .code-block:not(.has-diagram) .enlarge, .code-block.failed .enlarge { display: none; }
 .enlarged { position: fixed; inset: 0; z-index: 60; background: var(--surface0); }
@@ -263,14 +268,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ProseMirror-separator { display: inline !important; border: none !important; margin: 0 !important; width: 0 !important; height: 0 !important; }
 
 /* Small windows. Menus are in viewer/style.ts. */
-.toolbar button, .touch-bar button { filter: grayscale(1); }
-.toolbar [aria-pressed="true"], .touch-bar [aria-pressed="true"] { filter: none; }
 .toolbar { display: flex; align-items: center; padding: 3px; }
-.toolbar button { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 5px; }
+.toolbar button { display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 5px; }
+.toolbar button[hidden] { display: none; }
+.toolbar .icon { width: 16px; height: 16px; }
 .toolbar button:hover { background: var(--hover); }
 .toolbar .toolbar-text { font-size: 13px; }
 .toolbar [aria-pressed="true"], .touch-bar [aria-pressed="true"] { color: var(--accent); }
-.toolbar .toolbar-kind { font-size: 13px; margin-right: 2px; border-right: 1px solid var(--rule); border-radius: 5px 0 0 5px; }
+.toolbar .toolbar-kind { gap: 2px; font-size: 13px; margin-right: 2px; border-right: 1px solid var(--rule); border-radius: 5px 0 0 5px; }
 .link-card { display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 10px; font-size: 13px; }
 .link-address { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--quiet); margin-right: 4px; }
 .link-card button { padding: 6px 8px; border-radius: 5px; }
@@ -281,6 +286,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .edit-box textarea { font: 13px/1.5 var(--mono); }
 .edit-box .primary { align-self: flex-end; padding: 7px 14px; border-radius: 5px; color: var(--accentForeground); background: var(--accent); }
 .touch-bar { flex: none; display: flex; overflow-x: auto; border-top: 1px solid var(--border); background: var(--surface0); user-select: none; -webkit-user-select: none; }
+.touch-bar .icon { width: 19px; height: 19px; margin: auto; }
 .touch-bar button { flex: none; min-width: 44px; height: 44px; font: 17px/1 var(--sans); color: var(--quiet); }
 @media (pointer: coarse) {
   .code-bar, .source-button { opacity: 1; }

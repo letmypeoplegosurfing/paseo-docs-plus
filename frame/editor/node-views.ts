@@ -5,6 +5,7 @@ import { attributesOf } from "../markdown/entities";
 import { parseSummary } from "../markdown/html";
 import { CALLOUTS, schema } from "../markdown/schema";
 import { h, openMenu, openPopup } from "../../viewer/dom";
+import { calmGroups, diagramTheme, hasOwnTheme } from "./diagram-theme";
 import type { Env } from "./env";
 import { languageName, languageOf, languages } from "./highlight";
 import { isSafe, sanitize, showImage } from "./sanitize";
@@ -409,10 +410,14 @@ class CodeView implements NodeView {
     try {
       const mermaid = await this.env.library("diagrams");
       const width = Math.max(640, this.dom.clientWidth - 32);
+      const isOwn = hasOwnTheme(text);
+      const { isDark } = this.env;
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: "strict",
-        theme: this.env.isDark ? "dark" : "default",
+        ...(isOwn
+          ? { theme: isDark ? "dark" : "default" }
+          : diagramTheme(isDark, getComputedStyle(document.body).backgroundColor)),
         fontFamily: getComputedStyle(this.view.dom).fontFamily,
         gantt: { useWidth: width },
         // Without this, the drawing of an error stays in the page.
@@ -423,6 +428,10 @@ class CodeView implements NodeView {
       const { svg } = await mermaid.render(`diagram-${(diagrams += 1)}`, text, room);
       if (key !== this.drawn) return;
       const image = diagramOf(svg);
+      if (image && !isOwn) {
+        calmGroups(image, isDark);
+        image.classList.add("in-page-colors");
+      }
       if (image) this.picture.replaceChildren(image);
       this.dom.classList.remove("failed");
     } catch (error) {

@@ -88,7 +88,7 @@ Markdown means the same here as on GitHub, see [Same as on GitHub](#same-as-on-g
 - Point at a block for **+** and **⋮⋮**. Drag **⋮⋮** to move the block, or click it to turn it into another kind, duplicate or delete it. **Esc** selects the whole block, and the arrow keys go on from there.
 - Select text for a bar with formats and links. Its link button adds a link, and an address that you paste over a selection becomes one.
 - Drag, add and delete table rows and columns by their handles, and merge cells, see [Tables](#tables).
-- A code block with the language `mermaid` shows its diagram. Click the diagram to edit its source. **⤢** enlarges it, and a wide one can be scrolled.
+- A code block with the language `mermaid` shows its diagram. Click the diagram to edit its source. **⤢** enlarges it, and a wide one can be scrolled. Diagrams have warm autumn colors that fit light and dark mode. Sankey diagrams keep the colors of Mermaid. Colors that the document sets with `theme` or `style` are kept.
 - Paste or drop images. They are stored in an `assets` folder next to the document and never replace a file.
 - **</>** switches between the page and its Markdown source. The list button shows the headings.
 - The **⋯** menu has small text and full width.
