@@ -44,7 +44,7 @@ After every save, the new version is compared with the one before.
 - Ticks beside the scrollbar show where the changes are. In a workbook, they show those of the sheet in view.
 - Saves that follow each other within a minute count as one series, and the marks show everything that changed since the version before it. The first change after a longer pause starts a new series. What was undone is no longer marked.
 - **Follow changes** in the **⋯** menu goes to the first change of every save.
-- **Highlight changes** in the same menu switches the marks on and off for all documents on the host.
+- **Highlight changes** in the same menu switches the marks on and off. Both apply to all documents on the host.
 
 | Formats | What is compared |
 | --- | --- |
@@ -91,7 +91,7 @@ Markdown means the same here as on GitHub, see [Same as on GitHub](#same-as-on-g
 - A code block with the language `mermaid` shows its diagram. Click the diagram to edit its source. **⤢** enlarges it, and a wide one can be scrolled. Diagrams have warm autumn colors that fit light and dark mode. Sankey diagrams keep the colors of Mermaid. Colors that the document sets with `theme` or `style` are kept.
 - Paste or drop images. They are stored in an `assets` folder next to the document and never replace a file.
 - **</>** switches between the page and its Markdown source. The list button shows the headings.
-- The **⋯** menu has small text, full width and the theme. **Theme** shows Markdown and plain text light, dark or in the colors of Paseo. It is also under Settings > Plugins, and both places change the same setting.
+- The **⋯** menu has small text, full width and the theme. **Theme** shows Markdown and plain text light, dark or in the colors of Paseo. The settings of this menu are also under Settings > Plugins, and both places change the same ones.
 - Shortcuts of Paseo and of other plugins also work while you write, for example **⌘W** to close the tab and **⌘K** for the Command Center. Keys that the editor uses itself stay with it, such as **⌘B** for bold, **⌘E** for code and **⌘D** to duplicate. In a browser, some keys, such as **⌘W**, belong to the browser.
 
 Changes are saved shortly after you stop typing, or at once with **⌘S**. On Windows and Linux, use **Ctrl** instead of **⌘**.

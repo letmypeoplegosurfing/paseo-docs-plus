@@ -153,9 +153,9 @@ export class Review {
     this.checkNotes();
   }
 
-  follow(isFollowing: boolean): void {
-    this.isFollowing = isFollowing;
-    if (isFollowing && this.list.current < 0) this.list.step(1);
+  /** Goes to the first change, unless one was chosen. */
+  goToFirst(): void {
+    if (this.list.current < 0) this.list.step(1);
   }
 
   // Changes

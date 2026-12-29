@@ -124,6 +124,7 @@ const bar = viewer.createBar({
     } },
     { id: "follow", label: LABELS.follow, isOn: following, run: () => {
       following = !following;
+      post({ type: "follow", value: following });
       if (following && list.current < 0) list.step(1);
     } },
   ],
@@ -583,7 +584,10 @@ function setHighlighting(value) {
   highlighting = value;
   markChanges();
 }
-onMessage((message) => { if (message.type === "highlight") setHighlighting(message.value); });
+onMessage((message) => {
+  if (message.type === "highlight") setHighlighting(message.value);
+  else if (message.type === "follow") following = message.value;
+});
 
 // Notes for the agent. The panel collects them and tells about those that it has.
 function isSlides() { return false; }

@@ -19,6 +19,7 @@ const commonMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
   z.object({ type: z.literal("shown") }),
   z.object({ type: z.literal("highlight"), value: z.boolean() }),
+  z.object({ type: z.literal("follow"), value: z.boolean() }),
   z.object({ type: z.literal("link"), url: z.string() }),
   z.object({ type: z.literal("note"), note: noteSchema }),
   z.object({ type: z.literal("missing"), ids: z.array(z.number()) }),
@@ -75,10 +76,13 @@ export function DocumentFrame<Content>({
 
   const options = useSettings(viewOptions);
   const highlight = options.status === "ready" ? options.values.highlightChanges : undefined;
+  const follow = options.status === "ready" ? options.values.followChanges : undefined;
   const sendOptions = () => {
-    if (highlight !== undefined && isReady.current) post({ type: "highlight", value: highlight });
+    if (highlight === undefined || !isReady.current) return;
+    post({ type: "highlight", value: highlight });
+    post({ type: "follow", value: follow });
   };
-  useEffect(sendOptions, [highlight]);
+  useEffect(sendOptions, [highlight, follow]);
 
   const [notes, changeNotes] = useNotes(file.path);
   const sendNotes = () => {
@@ -118,10 +122,11 @@ export function DocumentFrame<Content>({
             sendContent();
           } else if (message?.type === "shown") {
             setIsShown(true);
-          } else if (message?.type === "highlight") {
+          } else if (message?.type === "highlight" || message?.type === "follow") {
             if (options.status === "ready") {
               const { values, revision } = options;
-              void options.save({ ...values, highlightChanges: message.value }, revision);
+              const name = message.type === "highlight" ? "highlightChanges" : "followChanges";
+              void options.save({ ...values, [name]: message.value }, revision);
             }
           } else if (message?.type === "note") {
             changeNotes((last) => [...last, { ...message.note, id: (last.at(-1)?.id ?? 0) + 1 }]);

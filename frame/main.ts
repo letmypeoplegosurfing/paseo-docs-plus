@@ -17,6 +17,7 @@ type TextTheme = "paseo" | "light" | "dark";
 
 interface ViewOptions {
   highlightChanges: boolean;
+  followChanges: boolean;
   smallText: boolean;
   fullWidth: boolean;
   textTheme: TextTheme;
@@ -417,6 +418,7 @@ class Editor {
     classList.toggle("no-marks", !this.options.highlightChanges);
     classList.toggle("small-text", this.options.smallText);
     classList.toggle("full-width", this.options.fullWidth);
+    this.review.isFollowing = this.options.followChanges;
     // Those that wait for a click do not have to any more.
     const waiting = this.options.webImages ? document.querySelectorAll("button.image-placeholder") : [];
     waiting.forEach((element) => element.dispatchEvent(new Event("refresh")));
@@ -424,14 +426,15 @@ class Editor {
 
   private viewOptions(): MenuItem[] {
     const { t } = this;
-    const option = (name: Exclude<keyof ViewOptions, "textTheme">): MenuItem => ({
+    const option = (name: Exclude<keyof ViewOptions, "textTheme">, label = t(name)): MenuItem => ({
       id: name,
-      label: t(name),
+      label,
       isOn: this.options[name],
       run: () => {
         this.options = { ...this.options, [name]: !this.options[name] };
         this.applyOptions();
         post({ type: "option", name, value: this.options[name] });
+        if (name === "followChanges" && this.options[name]) this.review.goToFirst();
       },
     });
     const theme = (value: TextTheme): MenuItem => ({
@@ -450,7 +453,7 @@ class Editor {
       option("fullWidth"),
       option("highlightChanges"),
       ...(this.start.isMarkdown ? [option("webImages")] : []),
-      { id: "follow", label: t("follow"), isOn: this.review.isFollowing, run: () => this.review.follow(!this.review.isFollowing) },
+      option("followChanges", t("follow")),
     ];
   }
 

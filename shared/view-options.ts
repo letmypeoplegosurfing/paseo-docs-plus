@@ -13,6 +13,8 @@ export const viewOptions = defineSettings({
   schema: z.object({
     /** Color the text that the last change added or rewrote. */
     highlightChanges: z.boolean().default(true),
+    /** Go to the first change of every save. */
+    followChanges: z.boolean().default(false),
     /** For Markdown and plain text. */
     smallText: z.boolean().default(false),
     fullWidth: z.boolean().default(false),
