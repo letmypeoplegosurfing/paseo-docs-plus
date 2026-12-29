@@ -275,11 +275,11 @@ A JSON object. Its values are the entries, packed with Brotli and written as bas
 
 ### `server/vendor/engines/editor.json`
 
-A JSON object. Its values are the entries, packed with gzip and written as base64. 619,980 bytes, SHA-256 of the file `ce228c30282b86beed988b77648cd96781efed508f5c6cec0f0e62380e20c82c`.
+A JSON object. Its values are the entries, packed with gzip and written as base64. 619,976 bytes, SHA-256 of the file `5145e9958bf42cdd05fa947e6b4669742cc6fb199db7f5f32a900cf3f5bda984`.
 
 | Entry | Bytes | SHA-256 of the unpacked bytes | Origin |
 | --- | --- | --- | --- |
-| `engine.js` | 1,386,966 | `0d3e2806ec05346f5836f72258d888879aa9dcc87158d68a2f9dc59c2f156f80` | Bundle, see below |
+| `engine.js` | 1,386,966 | `d7494954103494da47b4ecb47bfe3272325fe476a9487d4abed97e36c50e5cbb` | Bundle, see below |
 
 **`engine.js`** is bundled from `frame/main.ts`.
 

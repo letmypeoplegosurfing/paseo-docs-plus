@@ -7,7 +7,7 @@ export const page = `
   --zoom: 1;
   --text-size: 1rem;
   --line-height: 1.6;
-  --text-weight: 350;
+  --text-weight: 300;
   --change-current: rgba(20, 30, 40, 0.16);
   --heading-line: 1.3;
   --heading-weight: 600;
