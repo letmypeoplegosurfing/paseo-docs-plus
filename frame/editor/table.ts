@@ -6,6 +6,7 @@ import { childrenOf, isSimple, needsHtml, readCaption, writeCaption } from "../m
 import { schema } from "../markdown/schema";
 import { ALONE } from "./blocks";
 import { h, type MenuItem, openMenu } from "../../viewer/dom";
+import { icon } from "../../viewer/icons";
 import type { Env } from "./env";
 import {
   around,
@@ -292,8 +293,8 @@ const DRAG_DISTANCE = 4;
 
 /** Handles for the row and the column under the pointer, and buttons to add more at the edges. */
 export class TableControls {
-  private readonly row = h("button", { class: "table-handle row", tabindex: -1, hidden: true }, "⋮");
-  private readonly column = h("button", { class: "table-handle column", tabindex: -1, hidden: true }, "⋯");
+  private readonly row = h("button", { class: "table-handle row", tabindex: -1, hidden: true }, icon("dots"));
+  private readonly column = h("button", { class: "table-handle column", tabindex: -1, hidden: true }, icon("more"));
   private readonly addRow = h("button", { class: "table-add row", tabindex: -1, hidden: true }, "+");
   private readonly addColumn = h("button", { class: "table-add column", tabindex: -1, hidden: true }, "+");
   private readonly line = h("div", { class: "table-line", hidden: true });

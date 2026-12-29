@@ -22,14 +22,14 @@ import {
   restoreRpc,
   watchImagesRpc,
 } from "../shared/text";
-import { viewOptions } from "../shared/view-options";
+import { TEXT_THEMES, viewOptions } from "../shared/view-options";
 import { useAppKeys } from "./app-keys";
 import { draftsSchema, noDrafts, openDrafts, withDraft } from "./drafts";
 import { editorMessages } from "./editor-messages";
 import { messages } from "./messages";
 import { noteSchema } from "./note-message";
 import { NoteList, useNotes } from "./notes";
-import { textFrameHtml, themeMessage } from "./text-frame";
+import { editorColors, textFrameHtml, themeMessage } from "./text-frame";
 import { type Draft, postParts, reasonOf, TextSession } from "./text-session";
 
 /** Paseo does not write larger files. */
@@ -47,6 +47,7 @@ const frameMessage = z.discriminatedUnion("type", [
     name: z.enum(["highlightChanges", "smallText", "fullWidth", "webImages"]),
     value: z.boolean(),
   }),
+  z.object({ type: z.literal("textTheme"), value: z.enum(TEXT_THEMES) }),
   z.object({ type: z.literal("images"), sources: z.array(z.string()) }),
   z.object({ type: z.literal("note"), note: noteSchema }),
   z.object({ type: z.literal("missing"), ids: z.array(z.number()) }),
@@ -93,6 +94,8 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
   const { t: say, locale } = useTranslation(editorMessages);
   const layout = useWorkspaceLayout(workspaceId);
   const options = useSettings(viewOptions);
+  const textTheme = options.status === "ready" ? options.values.textTheme : "paseo";
+  const background = { backgroundColor: editorColors(theme, textTheme).surface0 };
   const [{ drafts }, setTabState] = useTabState(tab, draftsSchema, noDrafts);
   const draft = drafts[file.path] ?? null;
   const tabKey = `${workspaceId}/${tab.id}`;
@@ -130,7 +133,7 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
   useEffect(() => {
     if (!isReady) return;
     const isEditable = file.size <= MAX_EDITABLE;
-    post(themeMessage(theme));
+    post(themeMessage(theme, textTheme));
     post({
       type: "start",
       isMarkdown,
@@ -170,8 +173,8 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
   }, [isReady, file]);
 
   useEffect(() => {
-    if (isReady) post(themeMessage(theme));
-  }, [isReady, theme]);
+    if (isReady) post(themeMessage(theme, textTheme));
+  }, [isReady, theme, textTheme]);
   const values = options.status === "ready" ? options.values : undefined;
   useEffect(() => {
     if (isReady && values) post({ type: "options", options: values });
@@ -244,6 +247,9 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
     } else if (message.type === "option") {
       if (options.status !== "ready") return;
       void options.save({ ...options.values, [message.name]: message.value }, options.revision);
+    } else if (message.type === "textTheme") {
+      if (options.status !== "ready") return;
+      void options.save({ ...options.values, textTheme: message.value }, options.revision);
     } else {
       const parts = uploads.current.get(message.id) ?? [];
       parts[message.index] = message.data;
@@ -251,9 +257,9 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
     }
   };
 
-  const cover = [StyleSheet.absoluteFill, { backgroundColor: theme.colors.surface0 }];
+  const cover = [StyleSheet.absoluteFill, background];
   return (
-    <View ref={appKeys.ref} style={{ flex: 1, backgroundColor: theme.colors.surface0 }}>
+    <View ref={appKeys.ref} style={[{ flex: 1 }, background]}>
       <HtmlFrame ref={frame} fill html={html} testID="text-frame" onMessage={receive} />
       {isShown ? null : failure === null ? (
         <View style={cover}>
@@ -261,7 +267,7 @@ function TextDocument({ engine, ...panel }: PluginFilePanelProps & { engine: str
         </View>
       ) : (
         <View style={[cover, { padding: 24 }]}>
-          <Text style={{ color: theme.colors.statusDanger }}>{t("failed", { reason: failure })}</Text>
+          <Text style={{ color: editorColors(theme, textTheme).statusDanger }}>{t("failed", { reason: failure })}</Text>
         </View>
       )}
       <NoteList panel={panel} notes={notes} onChange={changeNotes} />

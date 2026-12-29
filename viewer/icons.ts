@@ -13,6 +13,7 @@ const SHAPES = {
   table: '<path d="M2.5 3.5h11v9h-11zM2.5 8h11M8 3.5v9"/>',
   plus: '<path d="M8 3.5v9M3.5 8h9"/>',
   grip: '<path d="M6 4h.01M10 4h.01M6 8h.01M10 8h.01M6 12h.01M10 12h.01" stroke-width="2"/>',
+  dots: '<path d="M8 4h.01M8 8h.01M8 12h.01" stroke-width="2.2"/>',
   indent: '<path d="M2.5 4v8M5.5 8h8M10.5 5l3 3-3 3"/>',
   outdent: '<path d="M13.5 4v8M10.5 8h-8M5.5 5l-3 3 3 3"/>',
   undo: '<path d="M3 6h6.5a3.5 3.5 0 0 1 0 7H6M6 3 3 6l3 3"/>',

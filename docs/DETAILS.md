@@ -91,7 +91,7 @@ Markdown means the same here as on GitHub, see [Same as on GitHub](#same-as-on-g
 - A code block with the language `mermaid` shows its diagram. Click the diagram to edit its source. **⤢** enlarges it, and a wide one can be scrolled. Diagrams have warm autumn colors that fit light and dark mode. Sankey diagrams keep the colors of Mermaid. Colors that the document sets with `theme` or `style` are kept.
 - Paste or drop images. They are stored in an `assets` folder next to the document and never replace a file.
 - **</>** switches between the page and its Markdown source. The list button shows the headings.
-- The **⋯** menu has small text and full width.
+- The **⋯** menu has small text, full width and the theme. **Theme** shows Markdown and plain text light, dark or in the colors of Paseo. It is also under Settings > Plugins, and both places change the same setting.
 - Shortcuts of Paseo and of other plugins also work while you write, for example **⌘W** to close the tab and **⌘K** for the Command Center. Keys that the editor uses itself stay with it, such as **⌘B** for bold, **⌘E** for code and **⌘D** to duplicate. In a browser, some keys, such as **⌘W**, belong to the browser.
 
 Changes are saved shortly after you stop typing, or at once with **⌘S**. On Windows and Linux, use **Ctrl** instead of **⌘**.

@@ -4,6 +4,7 @@ import { blockAt, blocksIn, isInside, lastOf, outOfTable, parentOf, type Path, p
 import { BlockSelection } from "./block-selection";
 import { emptyLike, emptyText, insertBlocks, moveTo } from "./commands";
 import { h, isTouch, openMenu } from "../../viewer/dom";
+import { icon } from "../../viewer/icons";
 import type { Env } from "./env";
 import { blockItems } from "./block-menu";
 
@@ -82,7 +83,7 @@ export function dropAt(view: EditorView, x: number, y: number): Drop | null {
   return { place, line: new DOMRect(rect.left, rect.bottom + 1, rect.width, 0) };
 }
 
-/** The + and ⋮⋮ next to the block under the pointer, and dragging blocks. */
+/** The + and the grip next to the block under the pointer, and dragging blocks. */
 export class Handles {
   private readonly element: HTMLElement;
   private readonly line = h("div", { class: "drop-line", hidden: true });
@@ -98,12 +99,12 @@ export class Handles {
     const plus = h(
       "button",
       { class: "handle-plus", tabindex: -1, title: env.t("addBlock"), "aria-label": env.t("addBlock") },
-      "+",
+      icon("plus"),
     );
     const grip = h(
       "button",
       { class: "handle-grip", tabindex: -1, title: env.t("dragBlock"), "aria-label": env.t("dragBlock") },
-      "⋮⋮",
+      icon("grip"),
     );
     this.element = h("div", { class: "handles", contenteditable: "false", hidden: true }, plus, grip);
     scroller.append(this.element, this.line);

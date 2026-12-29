@@ -13,10 +13,13 @@ import type { Surface } from "./surface";
 import { fromBase64, type Status, Sync } from "./sync";
 import { decodeText } from "./text-file";
 
+type TextTheme = "paseo" | "light" | "dark";
+
 interface ViewOptions {
   highlightChanges: boolean;
   smallText: boolean;
   fullWidth: boolean;
+  textTheme: TextTheme;
   webImages: boolean;
 }
 
@@ -52,9 +55,11 @@ post({ type: "ready" });
 
 function showTheme(colors: Record<string, string>, isDark: boolean): void {
   const root = document.documentElement;
-  for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);
   const scheme = isDark ? "dark" : "light";
-  if (root.dataset.scheme === scheme) return;
+  // Diagrams are drawn for the background of the page.
+  const isSame = root.dataset.scheme === scheme && root.style.getPropertyValue("--surface0") === colors.surface0;
+  for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);
+  if (isSame) return;
   root.dataset.scheme = scheme;
   window.dispatchEvent(new Event("scheme"));
 }
@@ -419,7 +424,7 @@ class Editor {
 
   private viewOptions(): MenuItem[] {
     const { t } = this;
-    const option = (name: keyof ViewOptions): MenuItem => ({
+    const option = (name: Exclude<keyof ViewOptions, "textTheme">): MenuItem => ({
       id: name,
       label: t(name),
       isOn: this.options[name],
@@ -429,7 +434,18 @@ class Editor {
         post({ type: "option", name, value: this.options[name] });
       },
     });
+    const theme = (value: TextTheme): MenuItem => ({
+      id: value,
+      label: t(`textTheme_${value}`),
+      isOn: this.options.textTheme === value,
+      // The panel answers with the colors.
+      run: () => {
+        this.options = { ...this.options, textTheme: value };
+        post({ type: "textTheme", value });
+      },
+    });
     return [
+      { id: "textTheme", label: t("textTheme"), hint: t(`textTheme_${this.options.textTheme}`), items: () => (["paseo", "light", "dark"] as const).map(theme) },
       option("smallText"),
       option("fullWidth"),
       option("highlightChanges"),

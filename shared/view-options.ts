@@ -1,6 +1,10 @@
 import { defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
 
+/** The colors of Markdown and plain text: those of Paseo, or always light or dark. */
+export const TEXT_THEMES = ["paseo", "light", "dark"] as const;
+export type TextTheme = (typeof TEXT_THEMES)[number];
+
 /** How all documents are shown on this host. */
 export const viewOptions = defineSettings({
   id: "view-options",
@@ -12,6 +16,7 @@ export const viewOptions = defineSettings({
     /** For Markdown and plain text. */
     smallText: z.boolean().default(false),
     fullWidth: z.boolean().default(false),
+    textTheme: z.enum(TEXT_THEMES).default("paseo"),
     /** Load images from the internet without asking for each. */
     webImages: z.boolean().default(true),
   }),

@@ -401,7 +401,8 @@ class CodeView implements NodeView {
 
   private async draw(): Promise<void> {
     const text = this.node.textContent;
-    const key = `${text}${this.env.isDark}`;
+    const background = getComputedStyle(document.body).backgroundColor;
+    const key = `${text}${this.env.isDark}${background}`;
     if (key === this.drawn) return;
     this.drawn = key;
     if (!text.trim()) return this.picture.replaceChildren(h("span", { class: "muted" }, this.env.t("emptyDiagram")));
@@ -417,7 +418,7 @@ class CodeView implements NodeView {
         securityLevel: "strict",
         ...(isOwn
           ? { theme: isDark ? "dark" : "default" }
-          : diagramTheme(isDark, getComputedStyle(document.body).backgroundColor)),
+          : diagramTheme(isDark, background)),
         fontFamily: getComputedStyle(this.view.dom).fontFamily,
         gantt: { useWidth: width },
         // Without this, the drawing of an error stays in the page.

@@ -250,15 +250,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: 600; }
 .handles { position: absolute; z-index: 4; display: flex; height: 24px; user-select: none; }
-.handles button { width: 20px; height: 24px; border-radius: 4px; font: 18px/24px var(--sans); color: var(--faint); }
-.handles .handle-grip { cursor: grab; font-size: 13px; letter-spacing: -3px; font-weight: 700; touch-action: none; }
+.handles button { display: grid; place-items: center; width: 20px; height: 24px; border-radius: 4px; color: var(--faint); }
+.handles .icon { width: 16px; height: 16px; }
+.handles .handle-grip { cursor: grab; touch-action: none; }
 .handles button:hover { background: var(--hover); color: var(--quiet); }
 .pressed .document { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .drop-line { position: absolute; z-index: 6; height: 3px; border-radius: 2px; background: rgba(35, 131, 226, 0.55); pointer-events: none; }
 .drag-ghost { position: fixed; left: 0; top: 0; z-index: 30; width: 420px; max-height: 160px; overflow: hidden; opacity: 0.5; pointer-events: none; }
 .table-handle, .table-add, .table-line { position: absolute; z-index: 4; box-sizing: border-box; }
-.table-handle { border-radius: 4px; background: var(--surface0); box-shadow: 0 0 0 1px var(--rule); font: 9px/1 var(--sans); color: var(--quiet); cursor: grab; touch-action: none;
+.table-handle { border-radius: 4px; background: var(--surface0); box-shadow: 0 0 0 1px var(--rule); color: var(--quiet); cursor: grab; touch-action: none;
   display: flex; align-items: center; justify-content: center; }
+.table-handle .icon { width: 12px; height: 12px; }
 .table-handle:hover { background: var(--surface2); }
 .table-add { border-radius: 4px; background: var(--hover); color: var(--quiet); font: 13px/1 var(--sans); opacity: 0.6; }
 .table-add:hover { opacity: 1; }
