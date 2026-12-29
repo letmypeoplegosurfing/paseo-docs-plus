@@ -5,6 +5,7 @@ import { attributesOf } from "../markdown/entities";
 import { parseSummary } from "../markdown/html";
 import { CALLOUTS, schema } from "../markdown/schema";
 import { h, openMenu, openPopup } from "../../viewer/dom";
+import { icon, type IconName } from "../../viewer/icons";
 import { calmGroups, diagramTheme, hasOwnTheme } from "./diagram-theme";
 import type { Env } from "./env";
 import { languageName, languageOf, languages } from "./highlight";
@@ -25,12 +26,12 @@ function setAttributes(view: EditorView, getPosition: GetPosition, attrs: Record
 /** Lets the view handle presses on text, and keeps those on controls away from it. */
 const isControl = (event: Event, controls: HTMLElement) => controls.contains(event.target as globalThis.Node);
 
-export const CALLOUT_ICONS: Record<string, string> = {
-  NOTE: "ℹ️",
-  TIP: "💡",
-  IMPORTANT: "📌",
-  WARNING: "⚠️",
-  CAUTION: "🛑",
+export const CALLOUT_ICONS: Record<string, IconName> = {
+  NOTE: "callout",
+  TIP: "tip",
+  IMPORTANT: "important",
+  WARNING: "warning",
+  CAUTION: "caution",
 };
 
 /** A window next to a block for text that is not shown on the page. */
@@ -184,7 +185,7 @@ function calloutView(node: Node, view: EditorView, getPosition: GetPosition, env
   const show = (callout: Node) => {
     const kind = callout.attrs.kind as string;
     dom.dataset.kind = kind;
-    button.textContent = CALLOUT_ICONS[kind] ?? CALLOUT_ICONS.NOTE;
+    button.replaceChildren(icon(CALLOUT_ICONS[kind] ?? CALLOUT_ICONS.NOTE));
     button.setAttribute("aria-label", env.t(`callout${kind}`));
     button.title = env.t(`callout${kind}`);
   };
@@ -305,7 +306,7 @@ function enlarge(svg: SVGSVGElement, env: Env): void {
     event.stopPropagation();
     if (event.key === "Escape") close();
   };
-  const button = h("button", { "aria-label": env.t("close"), title: env.t("close"), onclick: close }, "✕");
+  const button = h("button", { "aria-label": env.t("close"), title: env.t("close"), onclick: close }, icon("close"));
   const box = h("div", { class: "enlarged", role: "dialog", "aria-modal": "true" }, h("div", { onclick: (event: MouseEvent) => openLink(event, env) }, copy), button);
   window.addEventListener("keydown", onKey, true);
   document.body.append(box);
@@ -345,7 +346,7 @@ class CodeView implements NodeView {
       },
       env.t("copy"),
     );
-    const larger = h("button", { class: "enlarge", tabindex: -1, title: env.t("enlarge"), "aria-label": env.t("enlarge") }, "⤢");
+    const larger = h("button", { class: "enlarge", tabindex: -1, title: env.t("enlarge"), "aria-label": env.t("enlarge") }, icon("enlarge"));
     larger.addEventListener("click", () => {
       const svg = this.picture.querySelector("svg");
       if (svg) enlarge(svg, env);

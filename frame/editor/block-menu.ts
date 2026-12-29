@@ -28,24 +28,24 @@ export function blockItems(view: EditorView, env: Env, copy: () => void, cell?: 
   if (canTurn) {
     items.push({
       id: "turn",
-      icon: "⟳",
+      icon: "turn",
       label: env.t("turnInto"),
       items: () => kindItems(env, run, currentKind(view.state)),
     });
   }
   items.push(
-    { id: "copy", icon: "⎘", label: env.t("copy"), hint: `${MOD}C`, run: copy },
-    { id: "duplicate", icon: "⧉", label: env.t("duplicate"), hint: `${MOD}D`, run: () => run(duplicateBlocks) },
-    { id: "up", icon: "↑", label: env.t("moveUp"), hint: `${MOD}${SHIFT}↑`, run: () => run(moveBlocks(-1)) },
-    { id: "down", icon: "↓", label: env.t("moveDown"), hint: `${MOD}${SHIFT}↓`, run: () => run(moveBlocks(1)) },
+    { id: "copy", icon: "copy", label: env.t("copy"), hint: `${MOD}C`, run: copy },
+    { id: "duplicate", icon: "duplicate", label: env.t("duplicate"), hint: `${MOD}D`, run: () => run(duplicateBlocks) },
+    { id: "up", icon: "up", label: env.t("moveUp"), hint: `${MOD}${SHIFT}↑`, run: () => run(moveBlocks(-1)) },
+    { id: "down", icon: "down", label: env.t("moveDown"), hint: `${MOD}${SHIFT}↓`, run: () => run(moveBlocks(1)) },
   );
   if (block.node.type === schema.nodes.toggle && isContainer(block.node)) {
-    items.push({ id: "toggles", icon: "▸", label: env.t("toggleAll"), run: () => run(toggleAll) });
+    items.push({ id: "toggles", icon: "toggle", label: env.t("toggleAll"), run: () => run(toggleAll) });
   }
   items.push(...tableItems(view, env, run, cell ?? undefined));
   items.push({
     id: "delete",
-    icon: "🗑",
+    icon: "trash",
     label: env.t("delete"),
     hint: isMac ? "⌫" : "Del",
     group: " ",

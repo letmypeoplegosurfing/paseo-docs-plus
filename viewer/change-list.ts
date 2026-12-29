@@ -1,3 +1,4 @@
+import { icon } from "./icons";
 import { addStyle, button, element } from "./style";
 
 export interface Tick {
@@ -55,9 +56,9 @@ export function createChangeList({ bar, scroller, labels, heightOf, show, keys =
   let current = -1;
   const place = button("place", labels.nextChange, "", () => step(1));
   const holder = element("span", "changes",
-    button("", `${labels.previousChange} (${keys.previous})`, "▲", () => step(-1)),
+    button("", `${labels.previousChange} (${keys.previous})`, icon("previousChange"), () => step(-1)),
     place,
-    button("", `${labels.nextChange} (${keys.next})`, "▼", () => step(1)));
+    button("", `${labels.nextChange} (${keys.next})`, icon("nextChange"), () => step(1)));
   holder.hidden = true;
   bar.append(holder);
   const rail = element("div", "rail");
@@ -83,7 +84,7 @@ export function createChangeList({ bar, scroller, labels, heightOf, show, keys =
   }
   function draw() {
     holder.hidden = !ticks.length;
-    place.textContent = current < 0 ? `● ${ticks.length}` : `${current + 1}/${ticks.length}`;
+    place.replaceChildren(...(current < 0 ? [element("span", "dot"), String(ticks.length)] : [`${current + 1}/${ticks.length}`]));
     const taken = new Set<string>();
     rail.replaceChildren(...ticks.flatMap(({ kind, at }, index) => {
       if (at === undefined) return [];
@@ -128,7 +129,7 @@ export function createChangeList({ bar, scroller, labels, heightOf, show, keys =
     setTooLarge() {
       this.set([]);
       holder.hidden = false;
-      place.textContent = "●?";
+      place.replaceChildren(element("span", "dot"), "?");
       place.title = labels.notCompared;
     },
   };

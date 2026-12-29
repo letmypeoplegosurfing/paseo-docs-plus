@@ -1,5 +1,6 @@
 import { type BarOptions, createBar } from "../viewer/bar";
 import { h, isMod, isTouch, type MenuItem, openMenu } from "../viewer/dom";
+import { icon } from "../viewer/icons";
 import { finishSyllables, forwardKeys } from "../viewer/keys";
 import type { Env } from "./editor/env";
 import { addImages } from "./editor/clipboard";
@@ -81,7 +82,7 @@ class Editor {
 
   private readonly status = h("button", { id: "status", tabindex: -1, onclick: () => this.sync.send(true) });
   private readonly count = h("span", { id: "words" });
-  private readonly source = h("button", { id: "source", tabindex: -1, "aria-pressed": "false", onclick: () => this.toggleSource() }, "</>");
+  private readonly source = h("button", { id: "source", tabindex: -1, "aria-pressed": "false", onclick: () => this.toggleSource() }, icon("source"));
   private readonly banner = h("div", { id: "banner", hidden: true });
   private readonly notice = h("div", { id: "notice", role: "status", hidden: true });
   private readonly main = h("div", { id: "main" });
@@ -113,7 +114,7 @@ class Editor {
     this.source.title = t("sourceMode");
     this.source.setAttribute("aria-label", t("sourceMode"));
     this.replacement = h("input", { id: "replacement", placeholder: t("replaceWith"), "aria-label": t("replaceWith"), spellcheck: "false" });
-    const contents = h("button", { id: "contents", tabindex: -1, title: t("contents"), "aria-label": t("contents"), onclick: (event) => this.openContents(event) }, "☰");
+    const contents = h("button", { id: "contents", tabindex: -1, title: t("contents"), "aria-label": t("contents"), onclick: (event) => this.openContents(event) }, icon("lines"));
     const fields = h(
       "span",
       { class: "group" },

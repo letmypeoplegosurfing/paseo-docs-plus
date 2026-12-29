@@ -32,7 +32,7 @@ const CSS_TEXT = `
 #bar .add-note .icon { display: none; }
 #bar .space { flex: 1; }
 #bar #changes, #bar #notes { flex: none; }
-#bar #notes { display: flex; }
+#bar #changes, #bar #notes { display: flex; }
 #find { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; }
 #find[hidden] { display: none; }
 #find .group { display: flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; }
@@ -56,7 +56,9 @@ const CSS_TEXT = `
 .menu .menu-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 4px 8px; border-radius: 5px; text-align: left; }
 .menu .menu-item[aria-selected="true"] { background: var(--hover); }
 .menu-item.danger[aria-selected="true"] { color: var(--statusDanger); }
-.menu-icon { flex: none; width: 22px; text-align: center; font-size: 13px; color: var(--quiet); white-space: nowrap; filter: grayscale(1); }
+.menu-icon { flex: none; display: grid; place-items: center; width: 20px; color: var(--quiet); }
+.menu-icon .icon { width: 16px; height: 16px; }
+.menu-item.danger[aria-selected="true"] .menu-icon { color: inherit; }
 .menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-hint, .menu-check { flex: none; font-size: 12px; color: var(--faint); }
 .menu-check { color: var(--quiet); }
@@ -68,6 +70,7 @@ const CSS_TEXT = `
 /* Changes and notes */
 .changes { display: inline-flex; align-items: center; }
 .changes[hidden] { display: none; }
+.changes .dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: currentColor; }
 #bar .changes button { color: var(--added); }
 .changes .place { font-variant-numeric: tabular-nums; }
 :root { --added: #1f9d57; --moved: #4d74f0; --deleted: #e0483e; }
@@ -135,8 +138,8 @@ export function element<Name extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export function button(className: string, label: string, text: string, onClick: () => void): HTMLButtonElement {
-  const node = element("button", className, text);
+export function button(className: string, label: string, face: string | Node, onClick: () => void): HTMLButtonElement {
+  const node = element("button", className, face);
   node.type = "button";
   node.title = label;
   node.setAttribute("aria-label", label);

@@ -51,7 +51,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
     })),
     {
       id: "table",
-      icon: "▦",
+      icon: "table",
       label: env.t("table"),
       words: "table grid 표 테이블",
       group: insert,
@@ -59,7 +59,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
     },
     {
       id: "image",
-      icon: "🖼",
+      icon: "image",
       label: env.t("image"),
       words: "image picture photo 이미지 그림 사진",
       group: insert,
@@ -67,7 +67,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
     },
     {
       id: "divider",
-      icon: "—",
+      icon: "divider",
       hint: "---",
       label: env.t("divider"),
       words: "divider line rule hr div 구분선 줄 가로선",
@@ -76,7 +76,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
     },
     {
       id: "diagram",
-      icon: "⌥",
+      icon: "diagram",
       label: env.t("diagram"),
       words: "mermaid diagram flowchart 다이어그램 순서도 머메이드",
       group: insert,
@@ -96,7 +96,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
       ? [
           {
             id: "math-inline",
-            icon: "x²",
+            icon: "power" as const,
             hint: "$x$",
             label: env.t("formulaInline"),
             words: "inline equation math 인라인 수식",
@@ -119,7 +119,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
     })),
     {
       id: "duplicate",
-      icon: "⧉",
+      icon: "duplicate",
       label: env.t("duplicate"),
       words: "duplicate copy 복제",
       group: env.t("groupActions"),
@@ -127,7 +127,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
     },
     {
       id: "up",
-      icon: "↑",
+      icon: "up",
       label: env.t("moveUp"),
       words: "move up 위로 이동",
       group: env.t("groupActions"),
@@ -135,7 +135,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
     },
     {
       id: "down",
-      icon: "↓",
+      icon: "down",
       label: env.t("moveDown"),
       words: "move down 아래로 이동",
       group: env.t("groupActions"),
@@ -143,7 +143,7 @@ function itemsOf(view: EditorView, options: SlashOptions): MenuItem[] {
     },
     {
       id: "delete",
-      icon: "🗑",
+      icon: "trash",
       label: env.t("delete"),
       words: "delete remove 삭제 지우기",
       group: env.t("groupActions"),

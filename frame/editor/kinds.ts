@@ -4,26 +4,27 @@ import { blockAt, blocksIn, type Kind, kindOf, lastOf, outOfTable, parentOf, pat
 import { cursorIn, targetOf } from "./block-selection";
 import { turnInto } from "./commands";
 import type { MenuItem } from "../../viewer/dom";
+import type { IconName } from "../../viewer/icons";
 import type { Env } from "./env";
 import { insertBlocks } from "./commands";
 
 const { nodes } = schema;
 
-/** The kinds in menus, with their symbols, shortcuts and what else people call them. */
-export const KINDS: { kind: Kind; icon: string; hint: string; words: string }[] = [
-  { kind: "text", icon: "T", hint: "", words: "text plain paragraph 텍스트 글 본문 일반" },
-  { kind: "h1", icon: "H1", hint: "#", words: "h1 #1 heading1 title 제목1 큰제목 대제목" },
-  { kind: "h2", icon: "H2", hint: "##", words: "h2 #2 heading2 subtitle 제목2 중간제목 중제목" },
-  { kind: "h3", icon: "H3", hint: "###", words: "h3 #3 heading3 제목3 작은제목 소제목" },
-  { kind: "h4", icon: "H4", hint: "####", words: "h4 #4 heading4 제목4" },
-  { kind: "bullet", icon: "•", hint: "-", words: "bullet list ul 글머리 기호 목록 리스트 불릿" },
-  { kind: "number", icon: "1.", hint: "1.", words: "number numbered ordered list ol 번호 숫자 목록 리스트" },
-  { kind: "todo", icon: "☑", hint: "[]", words: "todo to-do task checkbox 할일 체크 박스 체크리스트" },
-  { kind: "toggle", icon: "▸", hint: "", words: "toggle details fold collapse 토글 접기 펼치기" },
-  { kind: "quote", icon: "❝", hint: ">", words: "quote blockquote 인용 인용문" },
-  { kind: "callout", icon: "ℹ︎", hint: "", words: "callout alert note tip warning 콜아웃 알림 강조 참고 주의" },
-  { kind: "code", icon: "{ }", hint: "```", words: "code codeblock 코드 블록 소스" },
-  { kind: "math", icon: "√x", hint: "$$", words: "equation math latex katex block 수학 공식 방정식 수식 블록" },
+/** The kinds in menus, with their icons, shortcuts and what else people call them. */
+export const KINDS: { kind: Kind; icon: IconName; hint: string; words: string }[] = [
+  { kind: "text", icon: "text", hint: "", words: "text plain paragraph 텍스트 글 본문 일반" },
+  { kind: "h1", icon: "h1", hint: "#", words: "h1 #1 heading1 title 제목1 큰제목 대제목" },
+  { kind: "h2", icon: "h2", hint: "##", words: "h2 #2 heading2 subtitle 제목2 중간제목 중제목" },
+  { kind: "h3", icon: "h3", hint: "###", words: "h3 #3 heading3 제목3 작은제목 소제목" },
+  { kind: "h4", icon: "h4", hint: "####", words: "h4 #4 heading4 제목4" },
+  { kind: "bullet", icon: "bullet", hint: "-", words: "bullet list ul 글머리 기호 목록 리스트 불릿" },
+  { kind: "number", icon: "number", hint: "1.", words: "number numbered ordered list ol 번호 숫자 목록 리스트" },
+  { kind: "todo", icon: "todo", hint: "[]", words: "todo to-do task checkbox 할일 체크 박스 체크리스트" },
+  { kind: "toggle", icon: "toggle", hint: "", words: "toggle details fold collapse 토글 접기 펼치기" },
+  { kind: "quote", icon: "quote", hint: ">", words: "quote blockquote 인용 인용문" },
+  { kind: "callout", icon: "callout", hint: "", words: "callout alert note tip warning 콜아웃 알림 강조 참고 주의" },
+  { kind: "code", icon: "codeBlock", hint: "```", words: "code codeblock 코드 블록 소스" },
+  { kind: "math", icon: "formula", hint: "$$", words: "equation math latex katex block 수학 공식 방정식 수식 블록" },
 ];
 
 export function kindItems(env: Env, run: (command: Command) => void, current?: Kind | null): MenuItem[] {

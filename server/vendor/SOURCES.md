@@ -46,11 +46,11 @@ No other entry contains a WebAssembly file, neither as bytes nor as base64. Libr
 
 ### `client/vendor/viewer.json`
 
-A JSON object with the text of the entry. 42,817 bytes, SHA-256 of the file `a53a8ff1d8a8a4df170c261237c314a7e9324d8e8a193576bc11a71325e61b27`.
+A JSON object with the text of the entry. 48,217 bytes, SHA-256 of the file `0c0f529f3db2ef76bd563a30ab205e71fca234cd00e8bbe4fd86d406974fdc74`.
 
 | Entry | Bytes | SHA-256 of the unpacked bytes | Origin |
 | --- | --- | --- | --- |
-| `script` | 41,956 | `90456d6564681c11320ee7200d64cadfae01bebe7022a5c6a6abce1381bbcb65` | Bundle, see below |
+| `script` | 46,995 | `1f4dc69c0884f21ddbb27927b7300bb1468cb752e35dd4342db7238855d8bde0` | Bundle, see below |
 
 **`script`** is bundled from `viewer/index.ts`.
 
@@ -275,11 +275,11 @@ A JSON object. Its values are the entries, packed with Brotli and written as bas
 
 ### `server/vendor/engines/editor.json`
 
-A JSON object. Its values are the entries, packed with gzip and written as base64. 620,128 bytes, SHA-256 of the file `a83cc9d83ae4c54efdd6cc145226de08ddefc98eca03553bdbac5b2e78b87df3`.
+A JSON object. Its values are the entries, packed with gzip and written as base64. 622,672 bytes, SHA-256 of the file `a74d821dfa585fd695ac2baa56e4d905b6cc591fa8a4fbdef64d9cb68007ae18`.
 
 | Entry | Bytes | SHA-256 of the unpacked bytes | Origin |
 | --- | --- | --- | --- |
-| `engine.js` | 1,387,418 | `cf6e20a5279cfdb82a74ab2d9c227a7c58dc9494cfb486ff118f9e13accad353` | Bundle, see below |
+| `engine.js` | 1,393,727 | `c7bff6867bd491f1b9dd0a5b5f668e19c5a2c78ea4d701bac3c1762d1e19f392` | Bundle, see below |
 
 **`engine.js`** is bundled from `frame/main.ts`.
 

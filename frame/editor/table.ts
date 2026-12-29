@@ -6,7 +6,7 @@ import { childrenOf, isSimple, needsHtml, readCaption, writeCaption } from "../m
 import { schema } from "../markdown/schema";
 import { ALONE } from "./blocks";
 import { h, type MenuItem, openMenu } from "../../viewer/dom";
-import { icon } from "../../viewer/icons";
+import { icon, type IconName } from "../../viewer/icons";
 import type { Env } from "./env";
 import {
   around,
@@ -202,7 +202,7 @@ export function tableItems(view: EditorView, env: Env, run: (command: Command) =
   if (!place) return [];
   const { table, cell, top, bottom, left, right } = place;
   const grid = gridOf(table);
-  const item = (id: string, icon: string, command: Command, isOn?: boolean): MenuItem => ({
+  const item = (id: string, icon: IconName, command: Command, isOn?: boolean): MenuItem => ({
     id,
     icon,
     label: env.t(id),
@@ -214,17 +214,17 @@ export function tableItems(view: EditorView, env: Env, run: (command: Command) =
   const merges = isWhole
     ? []
     : isSeveral
-    ? [item("mergeCells", "⊞", mergeCells(place))]
+    ? [item("mergeCells", "merge", mergeCells(place))]
     : [
-        ...(right < grid.width ? [item("mergeRight", "⇥", mergeCells({ ...place, right: right + 1 }))] : []),
-        ...(bottom < grid.rows.length ? [item("mergeDown", "⤓", mergeCells({ ...place, bottom: bottom + 1 }))] : []),
-        ...(cell.attrs.rowspan > 1 || cell.attrs.colspan > 1 ? [item("splitCell", "⊟", splitCell(place))] : []),
+        ...(right < grid.width ? [item("mergeRight", "mergeRight", mergeCells({ ...place, right: right + 1 }))] : []),
+        ...(bottom < grid.rows.length ? [item("mergeDown", "mergeDown", mergeCells({ ...place, bottom: bottom + 1 }))] : []),
+        ...(cell.attrs.rowspan > 1 || cell.attrs.colspan > 1 ? [item("splitCell", "split", splitCell(place))] : []),
       ];
   return [
     ...merges,
-    item("headerRow", "▔", toggleHeader(place, "row"), hasHeader(grid, "row")),
-    item("headerColumn", "▏", toggleHeader(place, "column"), hasHeader(grid, "column")),
-    { id: "caption", icon: "≡", label: env.t("caption"), group: env.t("table"), run: () => editCaption(view, env, place) },
+    item("headerRow", "headerRow", toggleHeader(place, "row"), hasHeader(grid, "row")),
+    item("headerColumn", "headerColumn", toggleHeader(place, "column"), hasHeader(grid, "column")),
+    { id: "caption", icon: "caption", label: env.t("caption"), group: env.t("table"), run: () => editCaption(view, env, place) },
   ];
 }
 
@@ -295,8 +295,8 @@ const DRAG_DISTANCE = 4;
 export class TableControls {
   private readonly row = h("button", { class: "table-handle row", tabindex: -1, hidden: true }, icon("dots"));
   private readonly column = h("button", { class: "table-handle column", tabindex: -1, hidden: true }, icon("more"));
-  private readonly addRow = h("button", { class: "table-add row", tabindex: -1, hidden: true }, "+");
-  private readonly addColumn = h("button", { class: "table-add column", tabindex: -1, hidden: true }, "+");
+  private readonly addRow = h("button", { class: "table-add row", tabindex: -1, hidden: true }, icon("plus"));
+  private readonly addColumn = h("button", { class: "table-add column", tabindex: -1, hidden: true }, icon("plus"));
   private readonly line = h("div", { class: "table-line", hidden: true });
   private cell: HTMLElement | null = null;
   private isBusy = false;
@@ -420,7 +420,7 @@ export class TableControls {
   private items(place: Place, isRow: boolean): MenuItem[] {
     const { env, view } = this;
     const run = (command: Command) => this.run(command);
-    const item = (id: string, icon: string, command: Command, more: Partial<MenuItem> = {}): MenuItem => ({
+    const item = (id: string, icon: IconName, command: Command, more: Partial<MenuItem> = {}): MenuItem => ({
       id,
       icon,
       label: env.t(id),
@@ -431,21 +431,21 @@ export class TableControls {
     const index = isRow ? place.top : place.left;
     const grid = gridOf(place.table);
     const [start, end] = groupAt(grid, axis, index);
-    const before = start > 0 && item(isRow ? "moveUp" : "moveLeft", isRow ? "⇡" : "⇠", shiftLine(place, axis, index, start - 1));
-    const after = end < countOf(grid, axis) && item(isRow ? "moveDown" : "moveRight", isRow ? "⇣" : "⇢", shiftLine(place, axis, index, end + 1));
+    const before = start > 0 && item(isRow ? "moveUp" : "moveLeft", isRow ? "up" : "left", shiftLine(place, axis, index, start - 1));
+    const after = end < countOf(grid, axis) && item(isRow ? "moveDown" : "moveRight", isRow ? "down" : "right", shiftLine(place, axis, index, end + 1));
     const align = place.cell.attrs.align as string | null;
-    const side = (id: string, icon: string, name: string) =>
+    const side = (id: string, icon: IconName, name: string) =>
       item(id, icon, alignColumn(place, index, align === name ? null : name), { group: env.t("alignment"), isOn: align === name });
     return [
-      item(isRow ? "insertAbove" : "insertLeft", isRow ? "↑" : "←", addLine(place, axis, index)),
-      item(isRow ? "insertBelow" : "insertRight", isRow ? "↓" : "→", addLine(place, axis, isRow ? place.bottom : place.right)),
-      item("duplicate", "⧉", copyLine(place, axis, index)),
+      item(isRow ? "insertAbove" : "insertLeft", isRow ? "insertAbove" : "insertLeft", addLine(place, axis, index)),
+      item(isRow ? "insertBelow" : "insertRight", isRow ? "insertBelow" : "insertRight", addLine(place, axis, isRow ? place.bottom : place.right)),
+      item("duplicate", "duplicate", copyLine(place, axis, index)),
       ...(before ? [before] : []),
       ...(after ? [after] : []),
-      ...(isRow ? [] : [side("alignLeft", "⇤", "left"), side("alignCenter", "↔", "center"), side("alignRight", "⇥", "right")]),
+      ...(isRow ? [] : [side("alignLeft", "alignLeft", "left"), side("alignCenter", "alignCenter", "center"), side("alignRight", "alignRight", "right")]),
       ...tableItems(view, env, run, place),
-      item("clear", "⌫", clearLine(place, axis, index), { group: " " }),
-      item("delete", "🗑", deleteLine(place, axis, index), { group: " ", isDanger: true }),
+      item("clear", "erase", clearLine(place, axis, index), { group: " " }),
+      item("delete", "trash", deleteLine(place, axis, index), { group: " ", isDanger: true }),
     ];
   }
 }

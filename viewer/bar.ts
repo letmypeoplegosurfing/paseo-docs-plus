@@ -56,8 +56,8 @@ export function createBar({ t, start, tools = [], zoom, menu, find, replace, tab
     openMenu(
       [
         ...menu(),
-        { id: "zoomIn", icon: "+", label: t("zoomIn"), run: () => zoom.step(1) },
-        { id: "zoomOut", icon: "−", label: t("zoomOut"), run: () => zoom.step(-1) },
+        { id: "zoomIn", label: t("zoomIn"), run: () => zoom.step(1) },
+        { id: "zoomOut", label: t("zoomOut"), run: () => zoom.step(-1) },
       ],
       (event.currentTarget as HTMLElement).getBoundingClientRect(),
     );
@@ -70,9 +70,9 @@ export function createBar({ t, start, tools = [], zoom, menu, find, replace, tab
     notes,
     button("findOpen", replace?.label ?? t("find"), icon("search"), () => openFind()),
     ...tools,
-    button("zoomOut", t("zoomOut"), "−", () => zoom.step(-1)),
+    button("zoomOut", t("zoomOut"), icon("minus"), () => zoom.step(-1)),
     percent,
-    button("zoomIn", t("zoomIn"), "+", () => zoom.step(1)),
+    button("zoomIn", t("zoomIn"), icon("plus"), () => zoom.step(1)),
     button("viewOptions", t("viewOptions"), icon("more"), openOptions),
   );
   const findBar = h(
@@ -83,11 +83,11 @@ export function createBar({ t, start, tools = [], zoom, menu, find, replace, tab
       { class: "group" },
       query,
       matches,
-      button("previous", t("previous"), "↑", () => find.step(-1)),
-      button("next", t("next"), "↓", () => find.step(1)),
+      button("previous", t("previous"), icon("up"), () => find.step(-1)),
+      button("next", t("next"), icon("down"), () => find.step(1)),
     ),
     replace?.fields,
-    button("close", t("close"), "✕", () => closeFind()),
+    button("close", t("close"), icon("close"), () => closeFind()),
   );
   query.addEventListener("input", () => find.search(query.value));
   findBar.addEventListener("keydown", (event) => {

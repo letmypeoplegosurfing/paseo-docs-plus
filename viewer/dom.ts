@@ -1,3 +1,5 @@
+import { icon, type IconName } from "./icons";
+
 type Child = Node | string | null | false | undefined;
 type Listeners = { [K in keyof HTMLElementEventMap as `on${K}`]?: (event: HTMLElementEventMap[K]) => void };
 
@@ -106,8 +108,7 @@ export const closePopups = () => open[0]?.close();
 export interface MenuItem {
   id: string;
   label: string;
-  /** A short text or symbol in front of the label. */
-  icon?: string;
+  icon?: IconName;
   hint?: string;
   group?: string;
   isOn?: boolean;
@@ -160,11 +161,11 @@ export class Menu {
             onpointermove: () => this.select(index),
             onclick: () => this.activate(index),
           },
-          item.icon !== undefined && h("span", { class: "menu-icon", "aria-hidden": "true" }, item.icon),
+          item.icon && h("span", { class: "menu-icon", "aria-hidden": "true" }, icon(item.icon)),
           h("span", { class: "menu-label" }, item.label),
-          item.isOn && h("span", { class: "menu-check" }, "✓"),
+          item.isOn && h("span", { class: "menu-check" }, icon("check")),
           item.hint && h("span", { class: "menu-hint" }, item.hint),
-          item.items && h("span", { class: "menu-hint" }, "›"),
+          item.items && h("span", { class: "menu-hint" }, icon("chevronRight")),
         ),
       );
     });
