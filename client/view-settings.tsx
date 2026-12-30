@@ -20,7 +20,7 @@ export function ViewSettings({ theme }: PluginSurfaceProps) {
   }
   const { values, revision, saving, saveError } = settings;
   const save = (change: Partial<typeof values>) => void settings.save({ ...values, ...change }, revision);
-  const toggle = (name: "highlightChanges" | "followChanges" | "smallText" | "fullWidth" | "webImages", label: string, hint?: string) => (
+  const toggle = (name: "highlightChanges" | "followChanges" | "smallText" | "fullWidth" | "lineBreaks" | "webImages", label: string, hint?: string) => (
     <SettingsSwitch label={label} hint={hint} value={values[name]} disabled={saving} onValueChange={(value) => save({ [name]: value })} />
   );
   return (
@@ -42,6 +42,7 @@ export function ViewSettings({ theme }: PluginSurfaceProps) {
           />
           {toggle("smallText", say("smallText"))}
           {toggle("fullWidth", say("fullWidth"))}
+          {toggle("lineBreaks", say("lineBreaks"), say("lineBreaksHint"))}
           {toggle("webImages", say("webImages"), say("webImagesHint"))}
         </SettingsCard>
       </SettingsSection>

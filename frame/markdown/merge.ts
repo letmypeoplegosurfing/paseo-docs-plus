@@ -36,7 +36,7 @@ export function transplant(
 }
 
 /**
- * Two changes right next to each other, such as a line break that is a space here and the word
+ * Two changes right next to each other, such as a line break that counts as a space here and the word
  * after it. They do not contradict each other. Null if they do.
  */
 function besideEachOther({ a, o, b }: { a: string[]; o: string[]; b: string[] }): string[] | null {

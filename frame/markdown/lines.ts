@@ -140,7 +140,7 @@ function textLine(node: Node, at: number, { kind }: Around, source: () => string
   };
   node.forEach((child, offset) => {
     const whole = child.isText ? undefined : writtenAs(child);
-    // A break in the source is only a space on screen.
+    // Moving the words of a paragraph to other lines is no change of its text.
     const text = child.text ?? whole ?? (child.type.name === "hard_break" ? "\n" : " ");
     const from = at + 1 + offset;
     pieces.push({ start: letters, from, to: from + child.nodeSize, text, ...(child.isText ? {} : { isWhole: true }) });

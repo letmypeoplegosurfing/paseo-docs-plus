@@ -227,13 +227,22 @@ const nodes: Record<string, NodeSpec> = {
     toDOM: () => ["br"],
     leafText: () => "\n",
   },
-  /** A line break in the source that is only a space on screen. */
+  /**
+   * A line break in the source without a mark of its own. Markdown makes a space of it, but it shows
+   * as a line break unless the user turns that off. Between pictures it is always a space, because
+   * badges stand in a row.
+   */
   soft_break: {
     group: "inline",
     inline: true,
     selectable: false,
-    parseDOM: [{ tag: "span[data-soft-break]" }],
-    toDOM: () => ["span", { "data-soft-break": "" }, " "],
+    attrs: { isInRow: { default: false } },
+    // Before the rule for other breaks.
+    parseDOM: [
+      { tag: "br[data-soft-break]", priority: 60 },
+      { tag: "span[data-soft-break]", getAttrs: (span) => ({ isInRow: span.dataset.softBreak === "row" }) },
+    ],
+    toDOM: ({ attrs }) => (attrs.isInRow ? ["span", { "data-soft-break": "row" }, " "] : ["br", { "data-soft-break": "" }]),
     leafText: () => " ",
   },
   image: {

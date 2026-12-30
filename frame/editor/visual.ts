@@ -2,11 +2,11 @@ import { baseKeymap, chainCommands, exitCode, toggleMark } from "prosemirror-com
 import { gapCursor } from "prosemirror-gapcursor";
 import { closeHistory, history, redo, undo } from "prosemirror-history";
 import { keydownHandler } from "prosemirror-keymap";
-import type { Mark as Format, Node } from "prosemirror-model";
+import { DOMSerializer, type Mark as Format, type Node } from "prosemirror-model";
 import { type Command, EditorState, Plugin, Selection, TextSelection } from "prosemirror-state";
 import { tableEditing } from "prosemirror-tables";
 import { AttrStep } from "prosemirror-transform";
-import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
+import { Decoration, DecorationSet, type EditorProps, EditorView } from "prosemirror-view";
 import { classOf, type Edit, type Mark, mapMarks } from "../changes";
 import { followText } from "../markdown/links";
 import { schema } from "../markdown/schema";
@@ -36,7 +36,7 @@ import { finder } from "./find";
 import { elementOf, Handles } from "./handles";
 import { highlighting, isLanguage } from "./highlight";
 import { enterBlock, isNewBlock, linkAddress, markdownInput, undoBlockConversion, undoConversion } from "./input";
-import { nodeViews } from "./node-views";
+import { breakAsSpace, nodeViews } from "./node-views";
 import { slashMenu, type SlashOptions } from "./slash";
 import { cellPlace, enterCell, nextCell, regularTables, TableControls } from "./table";
 import { linkCard, selectionToolbar } from "./toolbar";
@@ -424,16 +424,27 @@ function draw(doc: Node, mark: Mark, current: number): Decoration[] {
   return from < to ? [Decoration.inline(from, to, { class: name })] : [];
 }
 
+/** How the text is drawn, and copied for programs that take formatted text. */
+function looks(env: Env): Pick<EditorProps, "nodeViews" | "clipboardSerializer"> {
+  const drawn = DOMSerializer.fromSchema(schema);
+  return {
+    nodeViews: nodeViews(env),
+    clipboardSerializer: env.hasLineBreaks ? drawn : new DOMSerializer({ ...drawn.nodes, soft_break: breakAsSpace }, drawn.marks),
+  };
+}
+
 export class Visual {
   readonly view: EditorView;
   readonly handles: Handles;
   private readonly env: Env;
   private readonly stop: (() => void)[] = [];
   private wasAlone = false;
+  private hasLineBreaks: boolean;
 
   constructor(doc: Node, options: VisualOptions) {
     const { env, scroller, isEditable } = options;
     this.env = env;
+    this.hasLineBreaks = env.hasLineBreaks;
     const copy = () => copySelection(this.view);
     const handleKeys = keydownHandler(keys(env));
     const plugins = [
@@ -458,7 +469,7 @@ export class Visual {
     this.view = new EditorView(scroller.querySelector(".page"), {
       state: EditorState.create({ doc, plugins }),
       editable: () => isEditable,
-      nodeViews: nodeViews(env),
+      ...looks(env),
       attributes: { class: "document", role: "textbox", "aria-multiline": "true", tabindex: "0", spellcheck: "false" },
       scrollMargin: 60,
       scrollThreshold: 40,
@@ -524,6 +535,13 @@ export class Visual {
     const store = (event: Event) => void storeImages(this.view, env, (event as CustomEvent<string[]>).detail);
     window.addEventListener("store-images", store);
     this.stop.push(() => window.removeEventListener("store-images", store));
+  }
+
+  /** Draws the text again if the setting for single line breaks changed. */
+  showLineBreaks(): void {
+    if (this.hasLineBreaks === this.env.hasLineBreaks) return;
+    this.hasLineBreaks = this.env.hasLineBreaks;
+    this.view.setProps(looks(this.env));
   }
 
   destroy(): void {

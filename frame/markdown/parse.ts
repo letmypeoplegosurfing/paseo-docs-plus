@@ -156,7 +156,7 @@ class Reader {
     const { source } = origin;
     switch (node.type) {
       case "paragraph":
-        return this.block("paragraph", {}, this.inline(node.children), origin);
+        return this.block("paragraph", {}, inRow(this.inline(node.children)), origin);
       case "heading":
         return this.block("heading", { level: node.depth }, this.inline(node.children), origin);
       case "thematicBreak":
@@ -176,7 +176,7 @@ class Reader {
         const images = node.value.split("\n").map((line) => imageOf(line.trim()));
         const isLine = images.every((image) => image !== null);
         if (!isLine) return this.block("html_block", { value: node.value }, [], origin);
-        const content = images.flatMap((image, line) => [...(line > 0 ? [schema.node("soft_break")] : []), image as Node]);
+        const content = images.flatMap((image, line) => [...(line > 0 ? [schema.node("soft_break", { isInRow: true })] : []), image as Node]);
         return this.block("paragraph", {}, content, origin);
       }
       case "yaml":
@@ -521,6 +521,13 @@ class Reader {
 }
 
 const orEmpty = (content: Node[]) => (content.length ? content : [schema.node("paragraph")]);
+
+/** Lines of nothing but pictures, such as badges, stay next to each other. */
+function inRow(content: Node[]): Node[] {
+  const isBreak = (node: Node) => node.type.name === "soft_break";
+  if (!content.every((node) => isBreak(node) || node.type.name === "image")) return content;
+  return content.map((node) => (isBreak(node) ? node.type.create({ isInRow: true }, null, node.marks) : node));
+}
 
 const positionOf = (node: Nodes) => {
   if (!node.position) throw new Error("No position");

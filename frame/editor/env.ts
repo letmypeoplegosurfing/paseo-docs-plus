@@ -18,4 +18,6 @@ export interface Env {
   library<Name extends keyof Libraries>(name: Name): Promise<Libraries[Name]>;
   open(address: string): void;
   readonly isDark: boolean;
+  /** Whether single line breaks show, or are spaces as the standard reads them. */
+  readonly hasLineBreaks: boolean;
 }

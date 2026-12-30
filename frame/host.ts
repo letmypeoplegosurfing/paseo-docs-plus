@@ -98,6 +98,7 @@ export function createEnv(options: {
   t: Env["t"];
   isDark(): boolean;
   hasWebImages(): boolean;
+  hasLineBreaks(): boolean;
   open(address: string): void;
 }): Env {
   return {
@@ -105,6 +106,9 @@ export function createEnv(options: {
     open: options.open,
     get isDark() {
       return options.isDark();
+    },
+    get hasLineBreaks() {
+      return options.hasLineBreaks();
     },
     isBlocked: (source) => isRemote(source) && !options.hasWebImages(),
     image(source) {

@@ -18,6 +18,8 @@ export const viewOptions = defineSettings({
     /** For Markdown and plain text. */
     smallText: z.boolean().default(false),
     fullWidth: z.boolean().default(false),
+    /** Show single line breaks within a paragraph of Markdown, which the standard reads as spaces. */
+    lineBreaks: z.boolean().default(true),
     textTheme: z.enum(TEXT_THEMES).default("paseo"),
     /** Load images from the internet without asking for each. */
     webImages: z.boolean().default(true),

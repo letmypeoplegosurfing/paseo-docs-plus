@@ -311,6 +311,21 @@ test("reads back: fixed spaces at the edges of a toggle's title", () => {
   assert.equal(doc.child(0).child(0).textContent, "\u00a0 one \u00a0 two \u00a0");
 });
 
+test("a single line break shows as one, but pictures stay in a row", () => {
+  const shown = (text: string) => {
+    const tags: string[] = [];
+    parseMarkdown(text).doc.descendants((node) => {
+      if (node.type === schema.nodes.soft_break) tags.push((schema.nodes.soft_break.spec.toDOM?.(node) as string[])[0]);
+    });
+    return tags.join();
+  };
+  assert.equal(shown("one\ntwo **three\nfour**\n"), "br,br");
+  assert.equal(shown("- one\n  two\n\n> three\n> four\n"), "br,br");
+  assert.equal(shown("![a](a.png)\n[![b](b.png)](https://example.com)\n"), "span");
+  assert.equal(shown("![a](a.png)\ntext\n"), "br");
+  assert.equal(edit("one\ntwo\n", (tr, doc) => tr.insertText("x", find(doc, "two"))), "one\nxtwo\n");
+});
+
 test("a word right after a line break can change without the breaks of its paragraph", () => {
   const text = "one two\nthree four\nfive six\n";
   const insert = (word: string, given: string) => edit(text, (tr, doc) => tr.insertText(given, find(doc, word)));

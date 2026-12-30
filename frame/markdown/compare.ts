@@ -95,7 +95,7 @@ function textOf(node: Node, isHtml = false): string {
     if (child.isText) {
       for (const text of child.text ?? "") letters.push({ text, marks, isSpace: /\s/.test(text) });
     } else if (isBreak(child)) {
-      // A line break in the source that is only a space on screen counts as one.
+      // Markdown makes a space of a line break without a mark of its own, so it counts as one.
       const text = child.type.name === "hard_break" ? "break" : "wrap";
       letters.push({ text, marks, isSpace: true });
     } else {

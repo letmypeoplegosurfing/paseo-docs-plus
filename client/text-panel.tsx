@@ -44,7 +44,7 @@ const frameMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("recent"), ids: z.array(z.string()) }),
   z.object({
     type: z.literal("option"),
-    name: z.enum(["highlightChanges", "followChanges", "smallText", "fullWidth", "webImages"]),
+    name: z.enum(["highlightChanges", "followChanges", "smallText", "fullWidth", "lineBreaks", "webImages"]),
     value: z.boolean(),
   }),
   z.object({ type: z.literal("textTheme"), value: z.enum(TEXT_THEMES) }),

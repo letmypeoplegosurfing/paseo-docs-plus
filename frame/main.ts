@@ -21,6 +21,7 @@ interface ViewOptions {
   followChanges: boolean;
   smallText: boolean;
   fullWidth: boolean;
+  lineBreaks: boolean;
   textTheme: TextTheme;
   webImages: boolean;
 }
@@ -97,7 +98,7 @@ class Editor {
     this.t = (key, values = {}) =>
       (labels[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name] ?? ""));
     const { t } = this;
-    this.env = createEnv({ t, isDark: () => document.documentElement.dataset.scheme === "dark", open: (address) => this.open(address), hasWebImages: () => this.options.webImages });
+    this.env = createEnv({ t, isDark: () => document.documentElement.dataset.scheme === "dark", open: (address) => this.open(address), hasWebImages: () => this.options.webImages, hasLineBreaks: () => this.options.lineBreaks });
     this.sync = new Sync({
       getText: () => this.surface?.getText() ?? "",
       start: (text) => this.show(text),
@@ -420,6 +421,7 @@ class Editor {
     classList.toggle("small-text", this.options.smallText);
     classList.toggle("full-width", this.options.fullWidth);
     this.review.isFollowing = this.options.followChanges;
+    this.rich?.visual.showLineBreaks();
     // Those that wait for a click do not have to any more.
     const waiting = this.options.webImages ? document.querySelectorAll("button.image-placeholder") : [];
     waiting.forEach((element) => element.dispatchEvent(new Event("refresh")));
@@ -453,7 +455,7 @@ class Editor {
       option("smallText"),
       option("fullWidth"),
       option("highlightChanges"),
-      ...(this.start.isMarkdown ? [option("webImages")] : []),
+      ...(this.start.isMarkdown ? [option("lineBreaks"), option("webImages")] : []),
       option("followChanges", t("follow")),
     ];
   }

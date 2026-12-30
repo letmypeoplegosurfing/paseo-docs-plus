@@ -91,7 +91,7 @@ Markdown means the same here as on GitHub, see [Same as on GitHub](#same-as-on-g
 - A code block with the language `mermaid` shows its diagram. Click the diagram to edit its source. **⤢** enlarges it, and a wide one can be scrolled. Diagrams have warm autumn colors that fit light and dark mode. Sankey diagrams keep the colors of Mermaid. Colors that the document sets with `theme` or `style` are kept.
 - Paste or drop images. They are stored in an `assets` folder next to the document and never replace a file.
 - **</>** switches between the page and its Markdown source. The list button shows the headings.
-- The **⋯** menu has small text, full width and the theme. **Theme** shows Markdown and plain text light, dark or in the colors of Paseo. The settings of this menu are also under Settings > Plugins, and both places change the same ones.
+- The **⋯** menu has small text, full width, line breaks and the theme. **Theme** shows Markdown and plain text light, dark or in the colors of Paseo. The settings of this menu are also under Settings > Plugins, and both places change the same ones.
 - Shortcuts of Paseo and of other plugins also work while you write, for example **⌘W** to close the tab and **⌘K** for the Command Center. Keys that the editor uses itself stay with it, such as **⌘B** for bold, **⌘E** for code and **⌘D** to duplicate. In a browser, some keys, such as **⌘W**, belong to the browser.
 
 Changes are saved shortly after you stop typing, or at once with **⌘S**. On Windows and Linux, use **Ctrl** instead of **⌘**.
@@ -114,7 +114,9 @@ Docs+ reads GitHub Flavored Markdown and adds no syntax of its own. Apart from t
 - Codes such as `:tada:` appear as emoji and stay codes in the file.
 - Formulas are `$x$`, `` $`x`$ ``, `$$x$$` or a code block with the language `math`. An amount such as `$5 and $10` is not a formula.
 
-There are a few differences, so that nothing is lost while you edit. Docs+ shows cells that a table row has beyond its header, which GitHub hides, and underlines `<u>`. It shows formulas within italic text, and `\$x\$` is text here but a formula on GitHub. GitHub's own pictures, such as `:octocat:`, stay codes.
+A single line break within a paragraph shows as a line break, as in comments on GitHub. In files, GitHub makes a space of it. For the same here, turn off **Keep line breaks** in the **⋯** menu. Lines of nothing but pictures, such as badges, stay next to each other.
+
+There are a few other differences, so that nothing is lost while you edit. Docs+ shows cells that a table row has beyond its header, which GitHub hides, and underlines `<u>`. It shows formulas within italic text, and `\$x\$` is text here but a formula on GitHub. GitHub's own pictures, such as `:octocat:`, stay codes.
 
 ### Tables
 

@@ -83,6 +83,9 @@ export function editText(
   box.querySelector<HTMLInputElement>("input, textarea")?.focus({ preventScroll: true });
 }
 
+/** Draws single line breaks as the spaces that Markdown reads them as. */
+export const breakAsSpace = () => h("span", { "data-soft-break": "" }, " ");
+
 export function nodeViews(env: Env): Record<string, NodeViewConstructor> {
   return {
     list_item: (node, view, getPosition) => itemView(node, view, getPosition, env),
@@ -106,6 +109,7 @@ export function nodeViews(env: Env): Record<string, NodeViewConstructor> {
     html_inline: (node) => ({
       dom: h("span", { class: "html-inline", title: node.attrs.value, contenteditable: "false" }),
     }),
+    ...(env.hasLineBreaks ? {} : { soft_break: (node: Node) => ({ dom: node.attrs.isInRow ? h("span", { "data-soft-break": "row" }, " ") : breakAsSpace() }) }),
   };
 }
 
